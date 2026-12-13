@@ -1,24 +1,59 @@
 # LessWrong Reader for iPadOS
 
-这是面向 iPadOS 17 及以上的 SwiftUI 应用项目。首页直接打开 LessWrong，网页留在应用内的 WKWebView 中。打开公开文章后，可以提取标题、正文、作者和章节目录，并切换原文、译文或逐段对照。退出阅读模式会回到原网页和原网页的阅读位置。
+[All platforms](../../README.md) · [中文](#中文) · [Web edition](../../portable/README.md)
 
-翻译使用 OpenAI Responses API，支持 GPT-6 Luna、GPT-6.1 Terra、简体中文、繁体中文和日文。翻译先处理标题和首段，再分批显示，支持暂停和继续。个人 API 密钥存入本机钥匙串，翻译时发往 `api.openai.com`。正文从用户开始翻译时发送，消耗该 API 项目的额度。 [Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) · [API 数据处理](https://developers.openai.com/api/docs/guides/your-data)
+**Source project for iPadOS 17+.** This SwiftUI app opens LessWrong in a built-in WKWebView. Reader mode keeps the original page open while you compare the text and translation paragraph by paragraph. The Xcode build and device behavior still need verification. There is no signed IPA download.
 
-此版本的阅读模式翻译文章文本。图片、交互内容和评论可在原网页查看。Android 版本另有评论翻译、PDF、ChatGPT 套餐授权和其他翻译服务。
+To read on an iPad without building the app, open a [self-hosted Reader instance](../../portable/README.md) in Safari.
 
-## 编译和试用
+## Run in Xcode
 
-在 Mac 上用 Xcode 打开 `LessWrongReader.xcodeproj`，选择 `LessWrongReader` 和 iPad 模拟器，运行应用。项目没有第三方 Swift 包依赖。也可直接构建模拟器版本：
+1. On a Mac, open [LessWrongReader.xcodeproj](LessWrongReader.xcodeproj), select the **LessWrongReader** scheme and choose an iPad simulator. The project has no third-party Swift package dependencies.
+2. Press **Run**. For a physical iPad, select your team under **Signing & Capabilities**, use a bundle identifier available to your team and choose the connected device.
+3. Check the home page, a public post, reading mode and the return to the web page. Try portrait, landscape and Split View. Test translation separately if you have an API key.
+
+For a simulator build from the repository root, run the following on macOS. The result targets the simulator only.
 
 ```sh
+cd platforms/ipados
 xcodebuild -project LessWrongReader.xcodeproj -scheme LessWrongReader \
   -configuration Debug -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-真机测试时，用 Xcode 连接 iPad，在「Signing & Capabilities」为目标选择自己的开发团队。如标识符已注册，选择自己具备权限的 Bundle ID。然后选择连接的 iPad 并运行。确认启动、在站内打开文章、提取正文、配置密钥前后的翻译流程、暂停和恢复、退出后网页位置、横竖屏和分屏。
+## Read and translate
 
-## 分发到真机
+The controls are in Chinese. Open a public post, wait for it to load and select **… → 阅读原文** to read without a key. **本文目录** lists the headings when available. Select **退出** to go back to the original page for images, comments and interactive elements.
 
-公开测试用 Apple 的 TestFlight，正式发布走 App Store。需在适用的 Xcode 和 SDK 中构建归档，用有权限的 Apple Developer 团队签名，再通过 App Store Connect 分发。向已登记的设备分发 `.ipa` 时需要相应的签名和设备描述文件。模拟器构建只能在模拟器上运行。当前仓库提供 Xcode 工程源码，尚无已签名的 iPadOS 安装包。 [Xcode 构建要求](https://developer.apple.com/support/upcoming-requirements/) · [TestFlight](https://developer.apple.com/testflight/) · [登记设备安装](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)
+For the title and article text, use **… → 翻译服务** to save an OpenAI API key, choose a model and select Simplified Chinese, Traditional Chinese or Japanese. Tap **翻译** to start. **对照** shows the translation below each original paragraph. Pause and resume within the same article. Changing model or language clears the current translations.
+
+The app stores the key in the device Keychain. Use **移除本机密钥** to delete it. Translation sends text directly to `api.openai.com` and uses your API project's quota. The [model selector](Reader/Translation.swift) lists `gpt-6-luna` and `gpt-6.1-terra`. Availability depends on your project. If both fail, check model access and API quota.
+
+## Distribution
+
+Use [TestFlight](https://developer.apple.com/testflight/) for beta distribution. Before a public release, check the [App Store Connect submission requirements](https://developer.apple.com/support/upcoming-requirements/). For device-specific distribution, see [Apple's guide for development devices](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices).
+
+## 中文
+
+[返回项目首页](../../README.md) · [浏览器版](../../portable/README.md)
+
+**iPadOS 17 及以上版本的源码工程。** 应用使用 SwiftUI 和内置 WKWebView，阅读时保留原网页，可逐段对照译文。Xcode 构建和真机运行尚待验证，目前没有已签名的 IPA 安装包。无需本地编译的使用方式是通过 Safari 打开[自托管的阅读器服务](../../portable/README.md)。
+
+### 编译和试用
+
+1. 在 Mac 上用 Xcode 打开 [LessWrongReader.xcodeproj](LessWrongReader.xcodeproj)，选择 **LessWrongReader** 方案和 iPad 模拟器，点击 **Run**。工程没有第三方 Swift 包依赖。也可从仓库根目录执行[模拟器构建命令](#run-in-xcode)，产物仅适用于模拟器。
+2. 真机测试时，在 **Signing & Capabilities** 中选择自己的开发团队，设置团队可用的 Bundle ID，连接 iPad 后选择该设备运行。
+3. 依次验证首页、公开文章、阅读模式和退出后的网页位置。测试横屏、竖屏和分屏，有 API 密钥时再单独验证翻译。
+
+### 阅读和翻译
+
+等待公开帖子加载完成后，点「… → 阅读原文」，无需密钥。有章节标题时，可从「本文目录」跳转。查看图片、评论和交互内容时，点「退出」回到原网页。
+
+在「… → 翻译服务」保存个人 OpenAI API 密钥，选择模型和简体中文、繁体中文或日文。点「翻译」处理标题与正文，点「对照」在原文各段下方显示译文。同一篇文章内可暂停和继续翻译。更换语言或模型会清空当前译文。
+
+密钥保存在本机钥匙串，点「移除本机密钥」即可删除。翻译文本直接发送至 `api.openai.com`，消耗对应 API 项目的额度。[模型菜单](Reader/Translation.swift)列出 `gpt-6-luna` 和 `gpt-6.1-terra`，实际可用性取决于项目权限。请求失败时请检查模型权限和 API 额度。
+
+### 分发
+
+公开测试可通过 [TestFlight](https://developer.apple.com/testflight/)。正式发布前，请核对 [App Store Connect 提交要求](https://developer.apple.com/support/upcoming-requirements/)。向指定设备分发 IPA 时，参考 [Apple 开发设备分发说明](https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices)。

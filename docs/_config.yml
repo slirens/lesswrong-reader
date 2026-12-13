@@ -1,0 +1,11 @@
+title: LessWrong Reader
+url: https://slirens.github.io
+baseurl: /lesswrong-reader
+repo_url: https://github.com/slirens/lesswrong-reader
+exclude:
+  - android.md
+downloads:
+  android: https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.0-android-debug.apk
+  x64: https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-x64-setup.exe
+  arm: https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-arm64-setup.exe
+  checksums: https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/SHA256SUMS.txt

@@ -1,32 +1,41 @@
-# LessWrong 阅读器 Web 版
+# LessWrong Reader for the web
 
-这是一个可自托管的浏览器版，可让 iPad、Surface Windows 和华为平板访问同一个阅读服务。界面支持键盘、横竖屏和窄窗口。宽窗口的对照模式采用双栏，窄窗口逐段上下对照。
+[All platforms](../README.md) · [中文](#中文) · [Windows installer](../platforms/windows/README.md) · [HarmonyOS client](../platforms/harmonyos/README.md)
 
-Web 版读取 LessWrong 的公开文章，保留标题、作者、分段、章节跳转和原文链接。OpenAI API 支持简体中文、繁体中文和日文翻译。翻译优先处理阅读位置附近的段落，可以暂停并继续。本版范围为文章正文和标题。站内登录、评论、图片、原生 PDF 阅读和 Android 版的其他翻译服务目前由各自的版本处理。
+Host one reader for your laptop, iPad or tablet. Paste a public LessWrong link to read the article, jump to a heading or compare paragraphs. Parallel mode shows two columns in wide windows and stacks each translated paragraph below its source in narrow ones. The interface follows the system's light or dark theme.
 
-## 在本机运行
+## Run locally
 
-需要 Node.js 22.12 及以上版本。在本目录运行：
+Install Node.js 22.12+ and npm. From the repository root, run the following commands.
 
 ```sh
+cd portable
 npm ci
 npm start
 ```
 
-打开 [本机阅读器](http://127.0.0.1:8733/)。将 LessWrong 公开文章的链接贴入地址框，即可阅读原文。
+Open [http://127.0.0.1:8733/](http://127.0.0.1:8733/) on that computer. The controls are in Chinese. Paste a public `https://www.lesswrong.com/posts/…` URL into **文章网址** and select **打开文章** (Open). You can also [load a sample post locally](http://127.0.0.1:8733/?post=https%3A%2F%2Fwww.lesswrong.com%2Fposts%2FnQWavk9mnwcv6ScMR%2Fnew-lesswrong-editor-also-an-update-to-our-llm-policy). No API key is required for the original.
 
-翻译需要在服务端进程中配置 `OPENAI_API_KEY`。服务器默认用 `gpt-6-luna`，可通过 `READER_OPENAI_MODEL` 选择账户有权限的 Responses API 文本模型。PowerShell 可以这样为本次运行设置密钥：
+The reader extracts the title, author, headings and body text. Use the source link to view images, comments, interactive content or sign in to LessWrong. For PDF reading and more translation providers, see [Android](../README.md).
+
+## Enable translation
+
+Stop the server with **Ctrl+C**. In PowerShell 7+, from `portable/`, set the API key for this session and restart.
 
 ```powershell
-$env:OPENAI_API_KEY = Read-Host 'OpenAI API Key' -MaskInput
+$env:OPENAI_API_KEY = Read-Host 'OpenAI API key' -MaskInput
 npm start
 ```
 
-配置仅影响当前进程及其子进程。API 密钥留在服务器，浏览器收到原文和译文。只有点击翻译后才会把要翻译的正文发送给 OpenAI，并消耗所配置 API 项目的额度。服务端发出请求时禁用 Responses API 的响应存储选项。 [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) · [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna)
+The key stays on the server. Translation sends text to the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with `store: false` and uses the configured project's quota. The default model ID in [server.mjs](server.mjs) is `gpt-6-luna`. Set `READER_OPENAI_MODEL` to an available Responses API text model before starting the server if your project needs a different one.
 
-## 从平板访问
+- Choose Simplified Chinese, Traditional Chinese or Japanese. Select **翻译当前页** (Translate page) to prioritize paragraphs near your reading position.
+- For just one passage, select **对照** (Parallel) and **翻译此段** (Translate paragraph). Code blocks stay in the original language.
+- **暂停翻译** pauses the queue. **继续翻译** resumes it. **重试此段** retries a failed paragraph. Keep the page open to retain completed translations.
 
-服务只监听主机的 `127.0.0.1`。在自己的网络中通过 HTTPS 反向代理访问。以证书可用的 `https://reader.example.com` 为例，将这两个变量设在同一服务进程，再运行 `npm start`：
+## Access from a tablet
+
+The server listens only on `127.0.0.1`. For a second device, put it behind an HTTPS reverse proxy on the same host. Replace `reader.example.com` with a domain you control. Before restarting, set the following in the same PowerShell session as the optional key.
 
 ```powershell
 $env:READER_PUBLIC_ORIGIN = 'https://reader.example.com'
@@ -34,7 +43,7 @@ $env:READER_ACCESS_PASSWORD = Read-Host 'Reader access password' -MaskInput
 npm start
 ```
 
-访问密码至少 16 个字符，建议随机生成。下列 Caddy 站点配置保留原始 Host，并将请求转发给本机服务：
+Use a random password of at least 16 characters. Set the origin without a trailing slash, path or query string. This Caddy configuration forwards requests to the default port and preserves the original Host header.
 
 ```caddyfile
 reader.example.com {
@@ -42,8 +51,77 @@ reader.example.com {
 }
 ```
 
-在设备浏览器中打开配置的 HTTPS 地址。用用户名 `reader` 和设置的访问密码登录。所有获准登录的读者共用服务端配置的 API 额度，请只分享给信任的使用者。浏览器根据系统主题选择浅色或深色。折叠机优先适配当前窗口宽度和浏览器支持的视口分区。
+Open the HTTPS address in a browser and sign in as `reader` using the access password. Each signed-in reader can use the same server-side API quota. Share access only with people you trust.
 
-## 验证
+| Symptom | Check |
+| --- | --- |
+| The port is busy | Set `READER_PORT` to a free port from 1024 to 65535. Update the local URL and proxy target. |
+| A request returns 403 | Use the exact configured HTTPS origin, including the port if applicable. Public mode only accepts that host. |
+| Translation is disabled | Set `OPENAI_API_KEY` in the server's environment and restart. Reload the page. |
+| An API request fails | Check model access, project quota and rate limits. Retry the paragraph. |
 
-`npm test` 验证文章提取、输入边界、跨站跳转拦截、翻译请求构造和 HTTP 入口。浏览器版按响应式网页交付。各品牌真机、折叠状态以及系统独立应用安装包另需验证。
+Run `npm test` in `portable/` to check extraction, URL validation, redirect handling, translation requests and the HTTP server.
+
+## 中文
+
+[返回项目首页](../README.md) · [Windows 安装包](../platforms/windows/README.md#中文) · [鸿蒙客户端](../platforms/harmonyos/README.md#中文)
+
+在自己的电脑或服务器上运行一套阅读器，笔记本、iPad 和其他平板都能访问。粘贴 LessWrong 公开帖子链接，即可阅读正文、跳转章节或对照译文。宽窗口左右对照，窄窗口每段下方显示译文。页面会跟随系统切换浅色和深色主题。
+
+### 本机运行
+
+安装 Node.js 22.12 及以上版本和 npm。从仓库根目录执行以下命令。
+
+```sh
+cd portable
+npm ci
+npm start
+```
+
+在这台电脑打开[本机阅读器](http://127.0.0.1:8733/)，粘贴以 `https://www.lesswrong.com/posts/` 开头的公开帖子链接，点「打开文章」。也可直接[在本机加载示例文章](http://127.0.0.1:8733/?post=https%3A%2F%2Fwww.lesswrong.com%2Fposts%2FnQWavk9mnwcv6ScMR%2Fnew-lesswrong-editor-also-an-update-to-our-llm-policy)。阅读原文无需 API 密钥。
+
+Web 版提取标题、作者、章节与正文。查看图片、评论、互动内容或登录 LessWrong 时，可点原文链接回到原站。PDF 阅读和更多翻译服务见 [Android 版](../README.md)。
+
+### 开启翻译
+
+按 **Ctrl+C** 停止服务。在 PowerShell 7 及以上版本中，进入 `portable/` 目录，为当前会话设置 API 密钥并重启。
+
+```powershell
+$env:OPENAI_API_KEY = Read-Host 'OpenAI API key' -MaskInput
+npm start
+```
+
+密钥留在服务端。发起翻译后，相关文本会发送到 [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)，请求设置 `store: false`，消耗服务端配置的 API 项目额度。[服务代码](server.mjs)中的默认模型 ID 为 `gpt-6-luna`。如项目无权使用，请在启动前将 `READER_OPENAI_MODEL` 设为有权限使用的 Responses API 文本模型。
+
+- 选择简体中文、繁体中文或日文，点「翻译当前页」，优先处理阅读位置附近的段落。
+- 只想翻译一段时，切到「对照」，再点「翻译此段」。代码块保留原文。
+- 支持「暂停翻译」「继续翻译」和「重试此段」。保留当前页面即可继续阅读已有译文。
+
+### 从平板访问
+
+服务只监听主机的 `127.0.0.1`。在同一主机上配置 HTTPS 反向代理，将下方的 `reader.example.com` 替换为自己的域名。使用翻译时，请与 API 密钥设置在同一个 PowerShell 会话中。
+
+```powershell
+$env:READER_PUBLIC_ORIGIN = 'https://reader.example.com'
+$env:READER_ACCESS_PASSWORD = Read-Host 'Reader access password' -MaskInput
+npm start
+```
+
+请使用至少 16 个字符的随机密码。站点地址结尾不加斜杠、路径或查询参数。以下 Caddy 配置会保留原始 Host，并转发到本机默认端口。
+
+```caddyfile
+reader.example.com {
+    reverse_proxy 127.0.0.1:8733
+}
+```
+
+在平板浏览器打开 HTTPS 地址，用用户名 `reader` 和设置的访问密码登录。所有获准访问的读者共用服务端的 API 额度，请只向信任的人提供访问权限。
+
+| 遇到的问题 | 检查步骤 |
+| --- | --- |
+| 端口被占用 | 将 `READER_PORT` 设为 1024 到 65535 之间的空闲端口，同步修改本机访问地址和代理目标。 |
+| 收到 403 | 请使用配置的 HTTPS 站点地址，若有指定端口也需一致。开启对外访问后，服务只接受该站点的请求。 |
+| 翻译按钮不可用 | 在服务端环境中设置 `OPENAI_API_KEY`，重启服务，再刷新页面。 |
+| API 请求失败 | 检查模型权限、项目额度与请求频率限制，再重试相应段落。 |
+
+在 `portable/` 目录运行 `npm test`，可验证文章提取、网址校验、重定向处理、翻译请求和 HTTP 服务。

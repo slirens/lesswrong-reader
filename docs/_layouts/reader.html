@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LessWrong Reader · {{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {% for item in site.data.languages %}<link rel="alternate" hreflang="{{ item.code }}" href="{{ item.path | absolute_url }}">
+  {% if item.code == page.lang %}{% assign current = item %}{% endif %}{% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}">
+  <link rel="icon" href="{{ '/assets/icon.png' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LessWrong Reader · {{ page.title | escape }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:image" content="{{ '/assets/share.png' | absolute_url }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="LessWrong Reader — One essay. Two languages.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "LessWrong Reader",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": ["Android", "Windows"],
+      "url": "{{ page.url | absolute_url }}",
+      "description": {{ page.description | jsonify }},
+      "screenshot": "{{ '/assets/compare.png' | absolute_url }}",
+      "downloadUrl": "{{ site.repo_url }}/releases/latest",
+      "license": "{{ site.repo_url }}/blob/main/LICENSE"
+    }
+  </script>
+</head>
+<body>
+  {% assign guide = site.repo_url | append: '/blob/main/' | append: current.guide %}
+  <header>
+    <a class="brand" href="{{ current.path | relative_url }}"><img width="40" height="40" src="{{ '/assets/icon.png' | relative_url }}" alt="">LessWrong Reader</a>
+    <div class="links">
+      <details>
+        <summary>{{ current.name }}</summary>
+        <nav>
+          {% for item in site.data.languages %}<a lang="{{ item.code }}" hreflang="{{ item.code }}" href="{{ item.path | relative_url }}"{% if item.code == page.lang %} aria-current="page"{% endif %}>{{ item.name }}</a>
+          {% endfor %}
+        </nav>
+      </details>
+      <a href="{{ site.repo_url }}">GitHub ↗</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="pitch">
+        <h1>{{ page.first }} <em>{{ page.second }}</em></h1>
+        <p>{{ page.description }}</p>
+        <div class="actions"><a class="cta" href="#download">{{ page.download }} ↓</a><a href="{{ guide }}">{{ page.guide }} ↗</a></div>
+      </div>
+      <div class="demo">
+        <fieldset>
+          <legend>{{ page.demo }}</legend>
+          <input type="radio" id="en" name="sample"><label for="en">EN</label>
+          <input type="radio" id="zh" name="sample"><label for="zh" lang="zh">中文</label>
+          <input type="radio" id="both" name="sample" checked><label for="both">{{ page.both }}</label>
+          <article>
+            <h2 lang="en">A better question</h2>
+            <h2 lang="zh">换个问法</h2>
+            <p lang="en">Before a debate, write down one thing that would change your mind.</p>
+            <p lang="zh">开始辩论前，先写下一件能让你改变看法的事。</p>
+            <p lang="en">Then ask the other person what would change theirs.</p>
+            <p lang="zh">然后问问对方，什么会让他们改变看法。</p>
+          </article>
+        </fieldset>
+      </div>
+    </section>
+    <section id="download">
+      <h2>{{ page.download }}</h2>
+      <p>{{ page.limits }}</p>
+      <div class="edition">
+        <h3>Android 8+</h3><p>{{ page.android }}</p>
+        <div><a href="{{ site.downloads.android }}">APK v1.0.0 ↓</a></div>
+      </div>
+      <div class="edition">
+        <h3>Windows</h3><p>{{ page.windows }}</p>
+        <div><a href="{{ site.downloads.x64 }}">x64 ↓</a><a href="{{ site.downloads.arm }}">ARM64 ↓</a></div>
+      </div>
+      <div class="edition">
+        <h3>Web</h3><p>{{ page.web }}</p>
+        <div><a href="{{ site.repo_url }}/tree/main/portable{% if page.lang == 'zh' %}#中文{% endif %}">Node.js ↗</a></div>
+      </div>
+      <div class="more">
+        <a href="{{ site.downloads.checksums }}">SHA-256 ↓</a>
+        <span>{{ page.source }} &nbsp; <a href="{{ site.repo_url }}/tree/main/platforms/ipados">iPadOS</a> · <a href="{{ site.repo_url }}/tree/main/platforms/harmonyos">HarmonyOS NEXT</a></span>
+      </div>
+    </section>
+    <figure>
+      <a href="{{ '/assets/compare.png' | relative_url }}"><img loading="lazy" src="{{ '/assets/compare.png' | relative_url }}" width="1240" height="676" alt="{{ page.preview | escape }}"></a>
+      <figcaption>{{ page.preview }} · <a href="{{ '/assets/contents.png' | relative_url }}">{{ page.dark }} ↗</a></figcaption>
+    </figure>
+  </main>
+  <footer>
+    <span>LessWrong Reader · <a href="{{ site.repo_url }}/blob/main/LICENSE">Apache 2.0</a></span>
+    <a href="{{ guide }}">{{ page.guide }}</a>
+    <a href="{{ site.repo_url }}/issues/new/choose">{{ page.feedback }} ↗</a>
+  </footer>
+  <script>
+    const menu = document.querySelector("details");
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", event => {
+      if (menu.open && event.key === "Escape") {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      }
+    });
+  </script>
+</body>
+</html>

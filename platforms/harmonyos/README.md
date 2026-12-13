@@ -1,20 +1,54 @@
 # LessWrong Reader for HarmonyOS NEXT
 
-`v1.0.0` 的 HarmonyOS 原生入口工程使用 ArkTS、ArkUI 和 ArkWeb，适用目标为 HarmonyOS 5.0（API 12）及以上的手机、折叠手机和平板。首次启动可在应用内浏览 LessWrong 首页。设置了阅读器服务后，可在站内帖子页面用「在阅读器中打开」进入原文、译文或对照阅读。
+[All platforms](../../README.md) · [中文](#中文) · [Web service setup](../../portable/README.md)
 
-阅读与翻译使用 [Reader Web 服务](../../portable/README.md)。服务部署在自己的 HTTPS 地址后，在应用中点「连接设置」输入站点地址，再输入服务设置的访问密码。原生应用记住站点地址。OpenAI API 密钥设置在服务端，翻译的可用模型和费用取决于对应 API 账户。正文覆盖和服务能力与 Web 版一致。
+**Source project for phones and tablets running HarmonyOS 5.0 (API 12) or later.** The v1.0.0 project compiled locally with DevEco Studio 26.0.1.450 into an unsigned debug HAP. Emulator and device tests are still pending. No signed installation package is available.
 
-## 构建与安装
+The ArkTS app uses ArkUI and ArkWeb to open LessWrong on first launch. You can browse the site directly. Reader mode and translation require a [self-hosted Reader Web service](../../portable/README.md) with an HTTPS address. To try the reading experience without building the app, open that service in a browser.
 
-1. 安装 [DevEco Studio 与 HarmonyOS SDK](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-software-install/)。在 DevEco Studio 中打开 `platforms/harmonyos` 并完成项目同步。项目最低兼容 API 12。
-2. 调试真机时，先连接设备。在 DevEco Studio 的 **File → Project Structure → Project → Signing Configs** 中使用华为开发者账号为测试设备配置签名，再选择该设备运行。调试签名和配置文件的适用设备由华为工具链管理。 [华为应用签名说明](https://developer.huawei.com/consumer/en/doc/hmscore-common-Guides/harmony-signature-info-0000001167185654/)
-3. 在已配置对应 HarmonyOS SDK 和签名的 DevEco 命令行中，可构建调试 HAP。
+## Connect the reader
 
-   ```powershell
-   hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon
-   ```
+1. Set up the [HTTPS service](../../portable/README.md#access-from-a-tablet). Check that its address opens on the tablet. Keep the OpenAI API key on the server.
+2. In **连接设置** (Connection settings), enter the origin only, such as `https://reader.example.com`. Choose **连接** (Connect). The app remembers this address.
+3. At **访问阅读器** (Access Reader), check the displayed address and enter the service access password. The app supplies the username `reader`.
+4. Choose **LessWrong**, open a public post and tap **在阅读器中打开** (Open in Reader). The home page and lists stay on the website.
 
-   构建结果位于 `entry/build/default/outputs/default/`。通过 `hdc install <已签名的 HAP 路径>` 安装到已连接且匹配签名配置的测试设备。 [Hvigor 命令行构建](https://developer.huawei.com/consumer/en/doc/harmonyos-guides-V13/ide-command-line-building-app-V13/)
-4. 正式分发需要在 AppGallery Connect 注册应用，为项目中的 `io.github.slirens.lesswrongreader` 包名配置发布证书和 Profile，再通过 DevEco Studio 构建签名 App Pack 并提交。请将本机签名信息留在环境中，提交源码前检查 `build-profile.json5`。 [华为应用发布流程](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/ide-publish-app/)
+The Web service retrieves the post and translates the title and text into Simplified Chinese, Traditional Chinese or Japanese on request. API usage is charged to the server's configured project. If the connection fails, check the HTTPS certificate, the configured origin and the access password.
 
-当前交付为源码。这套工程尚未在 DevEco Studio 中编译或在华为真机安装验证。发布前应检查首页、帖子跳转、服务访问密码、翻译并排显示，以及手机和平板的横竖屏布局。
+## Build and test
+
+Open `platforms/harmonyos` in [DevEco Studio](https://developer.huawei.com/consumer/en/doc/harmonyos-guides/ide-software-install/) with a compatible HarmonyOS SDK. Let the project sync. In a terminal with DevEco's `hvigorw` on PATH, run from the repository root.
+
+```powershell
+cd platforms/harmonyos
+hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug assembleHap --no-daemon
+```
+
+Find the HAP under `entry/build/default/outputs/default/`. For a physical device, connect it and configure your Huawei developer account under **File → Project Structure → Project → Signing Configs**. Run on that device from the IDE or use `hdc install <signed-hap-path>` with a matching signed build. Verify navigation, password entry, translation, parallel reading and rotation.
+
+For [public distribution](https://developer.huawei.com/consumer/en/doc/HarmonyOS-Guides/ide-publish-app/), register the app in AppGallery Connect, configure a release certificate and profile for the bundle, and build a signed App Pack. The [project's bundle name](AppScope/app.json5) is `io.github.slirens.lesswrongreader`. Use an identifier you control for a fork. Keep credentials and profiles out of version control and review `build-profile.json5` before committing.
+
+## 中文
+
+[返回项目首页](../../README.md) · [部署阅读器服务](../../portable/README.md#中文)
+
+**面向 HarmonyOS 5.0（API 12）及以上手机和平板的鸿蒙原生源码工程。** v1.0.0 已用 DevEco Studio 26.0.1.450 在本地编译出未签名的调试 HAP。模拟器和真机均待验证，当前没有可供用户直接安装的签名包。
+
+应用以 ArkTS、ArkUI 和 ArkWeb 实现。首次启动会直接打开 LessWrong 首页，浏览原站无需额外配置。阅读模式和翻译需要连接[自托管的 HTTPS 阅读器服务](../../portable/README.md#中文)。如果只想先体验阅读，也可以用浏览器直接打开该服务。
+
+### 连接阅读器
+
+1. [部署 Web 版](../../portable/README.md#中文)，先确认平板能打开服务的 HTTPS 地址。OpenAI API 密钥配置在服务端。
+2. 点「连接设置」，只填站点地址，例如 `https://reader.example.com`，不附加路径、参数或锚点。点「连接」，应用会记住该地址。
+3. 在「访问阅读器」核对地址，输入服务访问密码。应用自动填写用户名 `reader`。
+4. 点「LessWrong」打开一篇公开帖子，再点「在阅读器中打开」。首页和列表页保留原站浏览方式。
+
+服务会读取文章，可按需将标题与正文翻译成简体中文、繁体中文或日文，使用服务端配置的 API 项目额度。若无法连接，请检查 HTTPS 证书、服务地址和访问密码。
+
+### 编译与测试
+
+使用 [DevEco Studio 和 HarmonyOS SDK](https://developer.huawei.com/consumer/cn/doc/harmonyos-guides/ide-software-install/) 打开 `platforms/harmonyos` 并同步工程。在已配置 `hvigorw` 的终端中，从仓库根目录执行[调试构建命令](#build-and-test)。产物位于 `entry/build/default/outputs/default/`。
+
+真机测试时，先连接设备。在 **File → Project Structure → Project → Signing Configs** 中使用华为开发者账号配置签名，再从 IDE 运行，或通过 `hdc install <已签名的 HAP 路径>` 安装与该设备匹配的调试包。请验证站内跳转、密码输入、翻译、对照阅读和横竖屏切换。
+
+[正式发布](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/ide-publish-app/)时，在 AppGallery Connect 注册应用，为包名配置发布证书和 Profile，构建已签名的 App Pack 并提交。[当前工程的包名](AppScope/app.json5)为 `io.github.slirens.lesswrongreader`。独立发布分支时请使用自己有权管理的包名。签名凭据和 Profile 留在本地，提交前请检查 `build-profile.json5`。

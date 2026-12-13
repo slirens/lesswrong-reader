@@ -1,0 +1,126 @@
+.translation-control {
+  display: flex;
+  align-self: center;
+  flex: 0 0 112px;
+  min-height: 48px;
+  background: var(--reader-surface-2, var(--panel));
+  border-radius: 10px;
+  color: var(--reader-ink, var(--ink));
+}
+
+.translation-control.is-connected {
+  background: var(--reader-primary, var(--e-accent-on-small-chip));
+  color: var(--reader-on-primary, var(--e-on-accent));
+}
+
+.translation-control button {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 4px;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  white-space: nowrap;
+  font: inherit;
+  font-weight: 700;
+}
+
+.translation-control .translation-primary {
+  flex: 0 0 64px;
+  border-radius: 10px 0 0 10px;
+}
+.translation-control .translation-dropdown {
+  flex: 0 0 48px;
+  border-radius: 0 10px 10px 0;
+  border-inline-start: 1px solid var(--reader-divider, var(--line));
+}
+.translation-control.is-connected .translation-dropdown { border-inline-start-color: #fff7; }
+.translation-control .translation-dropdown .reader-tool-icon { width: 18px; height: 18px; }
+.translation-control button:active { background: #0002; }
+.translation-control .translation-dropdown[aria-expanded="true"] .reader-tool-icon { transform: rotate(180deg); }
+:root[data-reader-large-text="true"] .translation-control .translation-primary {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.translation-overlay {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+}
+
+.translation-popover {
+  position: absolute;
+  top: 64px;
+  right: 12px;
+  width: min(248px, calc(100vw - 24px));
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+  padding-block: 4px;
+  border: 1px solid var(--reader-divider, var(--line));
+  border-radius: 12px;
+  background: var(--reader-surface, var(--surface));
+  color: var(--reader-ink, var(--ink));
+  box-shadow: 0 8px 24px #0002;
+  font: 500 calc(14px * var(--reader-ui-scale, 1))/1.55 var(--ui);
+}
+
+.translation-menu-header {
+  display: flex;
+  min-height: 40px;
+  padding-inline: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.translation-menu-row, .translation-menu-back {
+  display: flex;
+  min-height: 48px;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+.translation-menu-row {
+  width: 100%;
+  min-height: 52px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  text-align: start;
+}
+
+.translation-menu-row span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.translation-menu-row[aria-pressed="true"] {
+  background: var(--reader-current, var(--selected));
+  font-weight: 700;
+}
+
+.translation-menu-row[aria-pressed="true"] .reader-tool-icon { color: var(--reader-link, var(--accent)); }
+.translation-menu-row .reader-tool-icon { width: 18px; height: 18px; }
+.translation-menu-back { align-items: center; justify-content: center; min-width: 48px; padding-inline: 8px; }
+
+@media (max-height: 500px) {
+  .translation-popover { bottom: 12px; max-height: none; }
+}
+
+.translation-menu-row[data-action="translation-languages"] {
+  border-block-start: 1px solid var(--reader-divider, var(--line));
+}
+
+.translation-menu-row:not([aria-pressed="true"]):hover, .translation-menu-back:hover {
+  background: var(--reader-surface-2, var(--panel));
+}
+.translation-popover button:focus-visible {
+  outline: 2px solid var(--reader-link, var(--accent));
+  outline-offset: -4px;
+}

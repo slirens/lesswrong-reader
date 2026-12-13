@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+    <title>LessWrong 阅读器</title>
+    <link rel="stylesheet" href="reader.css">
+    <link rel="stylesheet" href="reading/e_style/tokens.css">
+    <link rel="stylesheet" href="reading/tokens_v0316.css">
+    <link rel="stylesheet" href="reading/e_style/reader.css">
+    <link rel="stylesheet" href="reading/e_style/reading-patch.css">
+    <link rel="stylesheet" href="reading/e_style/bookmarks.css">
+    <link rel="stylesheet" href="reading/e_style/translation-controls.css">
+    <link rel="stylesheet" href="reading/typography_v0316.css">
+    <script defer src="demo.js"></script>
+    <script defer src="reading/e_style/shell.js"></script>
+    <script defer src="reader.js"></script>
+  </head>
+  <body>
+    <header id="topbar" class="appbar"></header>
+    <aside id="reading-feedback" class="reading-feedback" hidden></aside>
+    <div id="body" class="body">
+      <nav id="sidebar" hidden></nav>
+      <main id="scroll" tabindex="-1"></main>
+    </div>
+    <footer id="reading-bottom" hidden></footer>
+    <div id="floating"></div>
+    <aside id="bookmark-card" hidden></aside>
+    <div id="article-bookmark-mark" aria-hidden="true" hidden></div>
+    <div id="article-bookmark-status" class="bookmark-status" role="status" aria-atomic="true"></div>
+    <div id="toast" aria-live="polite" role="status" hidden></div>
+  </body>
+</html>

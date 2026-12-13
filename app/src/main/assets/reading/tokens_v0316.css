@@ -1,0 +1,25 @@
+:root {
+  --reader-paper: #FBFAF7;
+  --reader-surface: #FFFFFF;
+  --reader-surface-2: #F1EFEA;
+  --reader-ink: #211F1C;
+  --reader-ink-muted: #69645D;
+  --reader-divider: #DEDAD2;
+  --reader-primary: #C23323;
+  --reader-on-primary: #FFFFFF;
+  --reader-link: #B33424;
+  --reader-current: #FFEEE9;
+}
+
+:root[data-theme="dark"] {
+  --reader-paper: #1C1A17;
+  --reader-surface: #262320;
+  --reader-surface-2: #322F2A;
+  --reader-ink: #F2EFEA;
+  --reader-ink-muted: #B6AFA3;
+  --reader-divider: #514C45;
+  --reader-primary: #C23323;
+  --reader-on-primary: #FFFFFF;
+  --reader-link: #FF9181;
+  --reader-current: #402923;
+}

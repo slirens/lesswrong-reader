@@ -1,0 +1,29 @@
+LessWrong Reader
+Copyright 2026 LessWrong Reader contributors
+
+This project originated as LessWrong Reader. The project name identifies the
+upstream work for attribution in redistributed copies and derivatives.
+Upstream project: https://github.com/slirens/lesswrong-reader
+
+Third-party components and assets retain their own licenses.
+
+Inter Tight
+Copyright 2022 The Inter Project Authors
+SIL Open Font License 1.1
+app/src/main/assets/fonts/InterTight-OFL.txt
+
+Noto Serif SC
+Copyright 2012 Google Inc.
+SIL Open Font License 1.1
+app/src/main/assets/fonts/NotoSerifSC-OFL.txt
+
+The build uses the Gradle Wrapper (Apache License 2.0).
+https://github.com/gradle/gradle
+
+The Android application depends on AndroidX Room (Apache License 2.0)
+and jsoup (MIT License).
+https://developer.android.com/jetpack/androidx/releases/room
+https://jsoup.org/license
+
+The browser edition uses parse5 (MIT License).
+https://github.com/inikulin/parse5

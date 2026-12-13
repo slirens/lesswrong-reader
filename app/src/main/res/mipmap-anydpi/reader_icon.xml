@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/reader_icon_background" />
+    <!-- The approved square already has margins. Its outer green continues
+         behind the foreground when the launcher moves the two layers. -->
+    <foreground>
+        <inset android:inset="15%">
+            <bitmap android:src="@drawable/reader_kitten"
+                android:gravity="fill"
+                android:filter="true"
+                android:mipMap="true" />
+        </inset>
+    </foreground>
+    <monochrome android:drawable="@drawable/reader_kitten_monochrome" />
+</adaptive-icon>

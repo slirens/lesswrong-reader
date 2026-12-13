@@ -1,0 +1,10 @@
+{
+  "name": "lesswrong-reader-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" },
+  "dependencies": { "parse5": "8.1.1" }
+}

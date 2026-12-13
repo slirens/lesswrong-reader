@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="e_touch_target_min">48dp</dimen>
+    <dimen name="e_status_strip_height">30dp</dimen>
+    <dimen name="e_compare_max_width">1000dp</dimen>
+    <dimen name="e_compare_column_gap">40dp</dimen>
+    <dimen name="e_toc_drawer_width">340dp</dimen>
+    <dimen name="e_display_size">32sp</dimen>
+    <dimen name="e_article_text_size">14sp</dimen>
+    <dimen name="e_article_line_height">24sp</dimen>
+</resources>

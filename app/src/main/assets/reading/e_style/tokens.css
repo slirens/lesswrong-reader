@@ -1,0 +1,67 @@
+@font-face {
+  font-family: "E Editorial Serif";
+  src: url("../../fonts/NotoSerifSC-Variable.ttf") format("truetype");
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "E Editorial Sans";
+  src: url("../../fonts/InterTight-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --e-accent: #e8432f;
+  --e-accent-text: #e8432f;
+  --e-accent-on-small-chip: #c23323;
+  --e-accent-on-large-block: #e8432f;
+  --e-status-strip-bg: #d42c1d;
+  --e-ink: #111111;
+  --e-paper: #ffffff;
+  --e-muted: #8c887e;
+  --e-divider: #111111;
+  --e-formula: #f4f1ec;
+  --e-card: #ffffff;
+  --e-skeleton-base: #e8e3dc;
+  --e-skeleton-highlight: #f4f1ec;
+  --e-figure: #fce3de;
+  --e-footnote-marker: #f2b705;
+  --e-on-accent: #ffffff;
+  --e-panel: #111111;
+  --e-on-panel: #ffffff;
+  --e-scrim: #00000073;
+  --e-touch-min: 48px;
+  --e-status-height: 30px;
+  --e-compare-max: 1000px;
+  --e-compare-gap: 40px;
+  --e-drawer-width: 340px;
+  --e-font-display: "E Editorial Serif", "Noto Serif SC", Georgia, serif;
+  --e-font-body: "E Editorial Sans", "Inter Tight", Roboto, system-ui, sans-serif;
+  --e-font-mono: ui-monospace, Consolas, monospace;
+  --e-title-size: 34px;
+  --e-title-weight: 900;
+  --e-body-size: 15px;
+  --e-body-line: 24px;
+  --e-chapter-band: var(--e-panel);
+  --e-chapter-ink: var(--e-on-panel);
+}
+
+:root[data-theme="dark"] {
+  --e-accent-text: #ff5a42;
+  --e-status-strip-bg: var(--e-accent-on-small-chip);
+  --e-ink: #f2efea;
+  --e-paper: #1c1a17;
+  --e-muted: #b6afa3;
+  --e-divider: #5b554d;
+  --e-formula: #262320;
+  --e-card: #262320;
+  --e-figure: #262320;
+  --e-panel: #262320;
+  --e-on-panel: #f2efea;
+  --e-skeleton-base: #49443e;
+  --e-skeleton-highlight: #5b554d;
+  --e-chapter-band: var(--e-accent-on-large-block);
+  --e-chapter-ink: var(--e-on-accent);
+}

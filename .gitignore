@@ -1,0 +1,31 @@
+.gradle/
+.idea/
+.toolchain/
+build/
+local.properties
+*.iml
+
+# Local design references, device checks, and generated exports
+/.codex-attachments/
+/.codex/
+/.agents/
+/design-ref/
+/design-qa.md
+/penpot-*.txt
+/artifacts/
+/output/
+/tmp/
+node_modules/
+*.log
+
+# Signing material, local credentials, and installable artifacts
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.apk
+*.aab

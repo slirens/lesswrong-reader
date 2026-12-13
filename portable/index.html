@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>LessWrong 阅读器</title>
+  <link rel="stylesheet" href="/reader.css">
+  <script src="/reader.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="toolbar">
+    <div class="identity">LessWrong <span>阅读器</span></div>
+    <form id="open">
+      <label for="address">文章网址</label>
+      <div class="open-row">
+        <input id="address" type="url" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+          maxlength="2048" required placeholder="https://www.lesswrong.com/posts/…">
+        <button type="submit">打开文章</button>
+      </div>
+    </form>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <section id="welcome" class="welcome">
+      <h1>专注阅读 LessWrong</h1>
+      <p>粘贴任一公开文章的网址即可阅读，按需要切换原文、译文或对照。</p>
+      <a href="https://www.lesswrong.com/allPosts" target="_blank" rel="noopener noreferrer">浏览 LessWrong 文章 ↗</a>
+    </section>
+
+    <article id="article" hidden data-mode="original" aria-busy="false">
+      <header class="article-head">
+        <h1 id="title" tabindex="-1" dir="auto"></h1>
+        <p id="title-translation" dir="auto" hidden></p>
+        <p id="author" dir="auto"></p>
+        <a id="source" target="_blank" rel="noopener noreferrer">LessWrong 原文 ↗</a>
+      </header>
+
+      <div class="controls">
+        <fieldset id="view">
+          <legend class="visually-hidden">阅读视图</legend>
+          <label><input type="radio" name="view" value="original" checked><span>原文</span></label>
+          <label><input type="radio" name="view" value="translation"><span>译文</span></label>
+          <label><input type="radio" name="view" value="parallel"><span>对照</span></label>
+        </fieldset>
+        <label class="language" for="language"><span>译成</span>
+          <select id="language">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="ja">日本語</option>
+          </select>
+        </label>
+        <button id="translate" type="button">翻译当前页</button>
+        <button id="stop" type="button" hidden>暂停翻译</button>
+      </div>
+      <p id="service" class="service">正在检查翻译服务…</p>
+      <details id="contents" hidden><summary>文章目录</summary><ol id="outline"></ol></details>
+      <div id="blocks"></div>
+    </article>
+  </main>
+</body>
+</html>

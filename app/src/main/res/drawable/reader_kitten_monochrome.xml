@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1254" android:viewportHeight="1254">
+    <!-- Match the 15% insets of the color artwork. Cutouts reveal the
+         launcher's theme color inside the ears, eyes and nose. -->
+    <group android:pivotX="627" android:pivotY="627"
+        android:scaleX="0.70" android:scaleY="0.70">
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M190,454 C190,353 347,353 347,454 L347,790 L375,790 C454,790 467,926 399,926 L265,926 Q190,926 190,850 Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M430,650 Q355,468 411,344 Q425,299 524,403 C657,393 712,525 646,624 Q694,606 742,624 C676,525 731,393 864,403 Q963,299 977,344 Q1033,468 958,650 Q994,668 976,716 C949,825 907,931 822,931 C749,931 730,867 694,756 C658,867 639,931 566,931 C481,931 439,825 412,716 Q394,668 430,650 Z
+                M440,367 Q424,369 421,449 L487,403 Z
+                M948,367 Q964,369 967,449 L901,403 Z
+                M434,538 A108,108 0,1 0,650 538 A108,108 0,1 0,434 538 Z
+                M738,538 A108,108 0,1 0,954 538 A108,108 0,1 0,738 538 Z
+                M671,640 H717 Q731,640 723,655 L700,692 Q694,700 688,692 L665,655 Q657,640 671,640 Z" />
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M471,487 A29,29 0,1 0,529 487 A29,29 0,1 0,471 487 Z
+                M776,487 A29,29 0,1 0,834 487 A29,29 0,1 0,776 487 Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="25"
+            android:strokeLineCap="round"
+            android:pathData="M376,612 Q407,617 438,650 M376,665 Q410,664 432,690
+                M1019,612 Q988,617 957,650 M1019,665 Q985,664 963,690" />
+    </group>
+</vector>

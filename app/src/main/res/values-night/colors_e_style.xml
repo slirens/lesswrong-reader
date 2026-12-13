@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="e_accent_red">#E8432F</color>
+    <color name="e_accent_text">#FF5A42</color>
+    <color name="e_accent_on_small_chip">#C23323</color>
+    <color name="e_accent_on_large_block">#E8432F</color>
+    <color name="e_status_strip_bg">@color/e_accent_on_small_chip</color>
+    <color name="e_ink_black">#F2EFEA</color>
+    <color name="e_paper_white">#1C1A17</color>
+    <color name="e_muted">#B6AFA3</color>
+    <color name="e_divider">#5B554D</color>
+    <color name="e_formula_surface">#262320</color>
+    <color name="e_card_surface">#262320</color>
+    <color name="e_skeleton_base">#49443E</color>
+    <color name="e_skeleton_highlight">#5B554D</color>
+    <color name="e_figure_blush">#262320</color>
+    <color name="e_footnote_marker">#F2B705</color>
+    <color name="e_on_accent">#FFFFFF</color>
+    <color name="e_panel">#262320</color>
+    <color name="e_on_panel">#F2EFEA</color>
+    <color name="e_scrim">#73000000</color>
+</resources>

@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+android {
+    namespace 'com.lesswrongreader'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.lesswrongreader'
+        minSdk 26
+        targetSdk 35
+        versionCode 28
+        versionName '1.0.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'org.jsoup:jsoup:1.24.1'
+    implementation 'androidx.room:room-runtime:2.7.2'
+    annotationProcessor 'androidx.room:room-compiler:2.7.2'
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="reader_paper">#1C1A17</color>
+    <color name="reader_surface">#262320</color>
+    <color name="reader_surface_2">#322F2A</color>
+    <color name="reader_ink">#F2EFEA</color>
+    <color name="reader_ink_muted">#B6AFA3</color>
+    <color name="reader_divider">#514C45</color>
+    <color name="reader_primary">#C23323</color>
+    <color name="reader_on_primary">#FFFFFF</color>
+    <color name="reader_link">#FF9181</color>
+    <color name="reader_current">#402923</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ReaderDrawerAnimation">
+        <item name="android:windowEnterAnimation">@anim/reader_drawer_enter</item>
+        <item name="android:windowExitAnimation">@anim/reader_drawer_exit</item>
+    </style>
+</resources>

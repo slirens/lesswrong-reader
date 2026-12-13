@@ -63,6 +63,7 @@ a { color: var(--accent-text); text-underline-offset: .2em; min-block-size: 2.75
   white-space: nowrap;
 }
 .identity span { color: var(--accent-text); font-size: .8em; }
+.toolbar-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
 #open { flex: 1 1 24rem; max-inline-size: 58rem; min-inline-size: 0; }
 #open label { display: block; font-size: .85rem; color: var(--muted); margin-block-end: .25rem; }
 .open-row { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -84,6 +85,32 @@ button, select { padding: .45rem .85rem; }
 button { cursor: pointer; }
 button:hover:not(:disabled) { text-decoration: underline; }
 button:disabled { opacity: .65; cursor: default; }
+#desktop-translation {
+  inline-size: min(28rem, calc(100% - 2rem));
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: .5rem;
+  padding: clamp(1rem, 5vw, 1.6rem);
+}
+#desktop-translation::backdrop { background: #0008; }
+#desktop-translation-form { display: grid; gap: .45rem; }
+#desktop-translation-form h2 { margin: 0; font-size: 1.3rem; }
+#desktop-translation-form p { color: var(--muted); }
+#desktop-translation-form label { margin-block-start: .4rem; }
+#desktop-translation-form input {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: .5rem .7rem;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: .25rem;
+  font: inherit;
+}
+#desktop-settings-error:not(:empty) { color: var(--accent-text); }
+.settings-actions { display: flex; justify-content: end; gap: .45rem; margin-block-start: .45rem; }
+.settings-actions button[type=submit] { color: var(--button-ink); background: var(--button-bg); }
 #translate {
   background: var(--button-bg);
   color: var(--button-ink);

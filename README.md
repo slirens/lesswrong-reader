@@ -4,7 +4,7 @@ LessWrong Reader 是独立的 Android 阅读器。地址栏、LessWrong 首页�
 
 ## 安装和使用
 
-当前版本为 **v1.0.0**。可按下文构建 Android APK。应用启动后直接打开 LessWrong 官网首页。也可以从 Android 分享菜单把网页链接发送给 Reader。
+从 [GitHub Releases](https://github.com/slirens/lesswrong-reader/releases) 下载安装包。Android 版启动后直接打开 LessWrong 官网首页，也可以从 Android 分享菜单接收网页链接。以下功能说明适用于 Android 版。
 
 点左上角的侧栏图标或从左侧向右滑，在网页和文章中都能打开同一个抽屉。「LessWrong 站点」提供首页、全部帖子、概念索引、文库、社区活动和更多站点入口。点栏目名打开原站页面，点右侧箭头展开子项。菜单会从官网更新，也会保存最近读到的站点导航。「Reader 工具」提供阅读记录、收藏、设置、翻译模型和 PDF 文库。顶部提供翻译服务与本机用量。
 
@@ -42,7 +42,9 @@ pwsh -NoProfile -File .\build.ps1 assembleDebug
 | OPPO Pad 3 Pro | 已进行 Android 真机验证。 |
 | 三星 Galaxy Tab、Galaxy Z Fold 和其他 Android 设备 | APK 最低要求 Android 8.0。界面按可用窗口宽度为横屏、竖屏及分屏调整，逐机型验收待完成。 |
 | 华为支持 Android APK 的设备 | 适用 Android 构建，安装能力和界面表现需按具体设备及系统版本验证。 |
-| Apple iPadOS、Microsoft Surface Windows、华为 HarmonyOS NEXT | 可部署[自托管浏览器版](portable/README.md)，支持公开文章原文、译文与对照。系统浏览器、真机适配和各平台原生安装包分别验收。 |
+| Microsoft Surface 和其他 Windows 电脑 | 提供 x64、ARM64 安装包。支持公开文章原文、目录与 OpenAI API 翻译。详见 [Windows 安装说明](platforms/windows/README.md)。 |
+| Apple iPadOS | 提供 [iPadOS 源码与构建说明](platforms/ipados/README.md)。设备安装需经 Apple 签名。 |
+| 华为 HarmonyOS NEXT | 提供 [HarmonyOS 源码与构建说明](platforms/harmonyos/README.md)。设备安装需使用 DevEco Studio 和华为签名。 |
 
 Android 端按当前窗口宽度重排。窄窗口中地址栏和翻译工具分两行，保留可编辑地址与阅读模式退出入口。折叠手机可使用不同宽度的布局，半折叠的铰链避让仍待实现。
 

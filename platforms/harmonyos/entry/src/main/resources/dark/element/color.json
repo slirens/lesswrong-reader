@@ -1,0 +1,11 @@
+{
+  "color": [
+    { "name": "startup_background", "value": "#1C241E" },
+    { "name": "surface", "value": "#1C241E" },
+    { "name": "text_primary", "value": "#EFF3EC" },
+    { "name": "text_secondary", "value": "#B8C2B8" },
+    { "name": "button_bg", "value": "#B4D4B7" },
+    { "name": "button_text", "value": "#162B1D" },
+    { "name": "text_error", "value": "#FFB4A5" }
+  ]
+}

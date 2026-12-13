@@ -52,7 +52,8 @@ function authorize(request, expectedHash) {
 }
 
 export function createReaderServer({
-  port = 8733, publicOrigin, accessPassword, key, model = "gpt-6-luna", fetcher = fetch
+  port = 8733, publicOrigin, accessPassword, localToken, key, model = "gpt-6-luna",
+  translationSettings = () => ({ key, model }), fetcher = fetch
 } = {}) {
   let origins = ["http://127.0.0.1:" + port, "http://localhost:" + port];
   if (publicOrigin) {
@@ -64,22 +65,31 @@ export function createReaderServer({
   }
   const allowed = new Map(origins.map((origin) => [new URL(origin).host, origin]));
   const passwordHash = accessPassword ? hash("reader:" + accessPassword) : null;
+  const localTokenHash = localToken ? hash(localToken) : null;
   let translations = 0;
   const server = createServer(async (request, response) => {
     let timeout;
     try {
-      const origin = allowed.get(request.headers.host);
+      const boundPort = port === 0 && !publicOrigin ? server.address()?.port : null;
+      const localHost = boundPort ? "127.0.0.1:" + boundPort : null;
+      const origin = request.headers.host === localHost ? "http://" + localHost : allowed.get(request.headers.host);
       if (!origin) throw new ReaderError(403, "此地址未获准访问阅读器。");
+      if (localTokenHash &&
+          !timingSafeEqual(hash(request.headers["x-reader-session"] || ""), localTokenHash)) {
+        throw new ReaderError(403, "此请求未获当前阅读器授权。");
+      }
       if (passwordHash && !authorize(request, passwordHash)) {
         response.setHeader("www-authenticate", 'Basic realm="LessWrong Reader", charset="UTF-8"');
         throw new ReaderError(401, "请使用自托管阅读器的访问密码登录。");
       }
-      if (request.method === "GET" && assets.has(request.url)) {
-        const [name, mime] = assets.get(request.url);
+      const asset = assets.get(request.url.split("?", 1)[0]);
+      if (request.method === "GET" && asset) {
+        const [name, mime] = asset;
         return send(response, 200, await readFile(new URL("./" + name, import.meta.url)), mime);
       }
       if (request.method === "GET" && request.url === "/api/status") {
-        return send(response, 200, { translationEnabled: Boolean(key), model });
+        const settings = translationSettings();
+        return send(response, 200, { translationEnabled: Boolean(settings.key), model: settings.model });
       }
       if (request.method !== "POST" || !["/api/article", "/api/translate"].includes(request.url)) {
         throw new ReaderError(404, "页面不存在。");
@@ -99,7 +109,7 @@ export function createReaderServer({
       translations++;
       try {
         const translation = await translateParagraph(data.text, data.language, {
-          signal: controller.signal, fetcher, key, model
+          signal: controller.signal, fetcher, ...translationSettings()
         });
         return send(response, 200, { translation });
       } finally {

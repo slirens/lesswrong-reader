@@ -109,3 +109,30 @@ test("the HTTP entry accepts an article request from its own origin only", async
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   }
 });
+
+test("the desktop entry serves shared post links and isolates settings by session", async () => {
+  const localToken = "test-session-token";
+  let settings = { key: "", model: "example-model" };
+  const server = createReaderServer({ port: 0, localToken, translationSettings: () => settings });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const headers = { "X-Reader-Session": localToken };
+  try {
+    const anonymous = await fetch(origin + "/api/status");
+    assert.equal(anonymous.status, 403);
+    await anonymous.body.cancel();
+    const shared = await fetch(origin + "/?post=" + encodeURIComponent(articleUrl), { headers });
+    assert.equal(shared.status, 200);
+    assert.match(await shared.text(), /<title>LessWrong/);
+    assert.deepEqual(await (await fetch(origin + "/api/status", { headers })).json(), {
+      translationEnabled: false, model: "example-model"
+    });
+    settings = { key: "fixture-key", model: "another-model" };
+    assert.deepEqual(await (await fetch(origin + "/api/status", { headers })).json(), {
+      translationEnabled: true, model: "another-model"
+    });
+  } finally {
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});

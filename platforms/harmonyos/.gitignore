@@ -1,0 +1,14 @@
+/.hvigor/
+/.idea/
+/.preview/
+/build/
+/entry/.preview/
+/entry/build/
+/entry/oh_modules/
+/oh_modules/
+/local.properties
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks

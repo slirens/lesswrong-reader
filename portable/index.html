@@ -11,7 +11,10 @@
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <header class="toolbar">
-    <div class="identity">LessWrong <span>阅读器</span></div>
+    <div class="toolbar-heading">
+      <div class="identity">LessWrong <span>阅读器</span></div>
+      <button type="button" id="desktop-settings" hidden>翻译设置</button>
+    </div>
     <form id="open">
       <label for="address">文章网址</label>
       <div class="open-row">
@@ -21,6 +24,24 @@
       </div>
     </form>
   </header>
+
+  <dialog id="desktop-translation" aria-labelledby="desktop-translation-heading">
+    <form id="desktop-translation-form">
+      <h2 id="desktop-translation-heading">翻译设置</h2>
+      <p>使用 OpenAI API 额度。密钥仅在此次运行中使用，退出应用后清除。</p>
+      <label for="desktop-key">OpenAI API Key</label>
+      <input type="password" id="desktop-key" maxlength="512" autocomplete="off" spellcheck="false"
+        placeholder="留空并保存可关闭翻译">
+      <label for="desktop-model">模型</label>
+      <input type="text" id="desktop-model" maxlength="100" autocomplete="off" spellcheck="false"
+        pattern="[A-Za-z0-9][A-Za-z0-9._:\-]{0,99}" required>
+      <p id="desktop-settings-error" role="alert"></p>
+      <div class="settings-actions">
+        <button type="button" id="desktop-cancel">取消</button>
+        <button type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
 
   <main id="main" tabindex="-1">
     <p id="status" class="status" role="status" aria-live="polite"></p>

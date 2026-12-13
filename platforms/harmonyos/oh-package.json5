@@ -1,0 +1,7 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "lesswrong-reader-harmonyos",
+  "version": "1.0.0",
+  "description": "LessWrong Reader for HarmonyOS",
+  "dependencies": {}
+}

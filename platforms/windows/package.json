@@ -1,0 +1,51 @@
+{
+  "name": "lesswrong-reader-windows",
+  "productName": "LessWrong Reader",
+  "version": "1.0.1",
+  "description": "LessWrong public-article reader for Windows",
+  "author": "LessWrong Reader contributors",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "build:x64": "electron-builder --win nsis --x64 -c.directories.output=../../build/windows-x64",
+    "build:arm64": "electron-builder --win nsis --arm64 -c.directories.output=../../build/windows-arm64"
+  },
+  "dependencies": {
+    "parse5": "8.1.1"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "org.lesswrongreader.desktop",
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "package.json",
+      {
+        "from": "../../portable",
+        "to": "portable",
+        "filter": ["index.html", "reader.css", "reader.js", "reader.mjs", "server.mjs"]
+      }
+    ],
+    "extraResources": [
+      { "from": "../../LICENSE", "to": "LICENSE" },
+      { "from": "../../NOTICE", "to": "NOTICE" }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "../../app/src/main/res/drawable-nodpi/reader_kitten.png",
+      "artifactName": "LessWrong-Reader-v${version}-windows-${arch}-setup.${ext}"
+    },
+    "nsis": {
+      "perMachine": false,
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": false
+    }
+  }
+}

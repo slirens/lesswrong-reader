@@ -12,6 +12,7 @@ let opening = null;
 let running = null;
 let enabled = false;
 let model = "";
+const desktop = globalThis.readerDesktop;
 
 async function request(path, data, signal) {
   const response = await fetch(path, {
@@ -54,7 +55,8 @@ function redraw() {
   }
   const selected = active.entries.filter((entry) => entry.kind !== "code");
   const done = selected.filter(translationFor).length;
-  const hint = enabled ? "翻译请求会发送给 OpenAI，使用服务器配置的 API 额度。" : "服务端配置 OpenAI API 密钥后即可翻译。";
+  const hint = enabled ? "翻译请求会发送给 OpenAI，使用配置的 API 额度。" :
+    desktop ? "在顶部「翻译设置」中填入 OpenAI API Key 后即可翻译。" : "服务端配置 OpenAI API 密钥后即可翻译。";
   byId("service").textContent = enabled && done > 0 ? done + " / " + selected.length + " 段已翻译 · " + model : hint;
   translateButton.hidden = Boolean(running);
   translateButton.disabled = !enabled || done === selected.length;
@@ -253,13 +255,57 @@ stopButton.addEventListener("click", () => {
   status.textContent = "已暂停翻译。";
   translateButton.focus();
 });
-fetch("/api/status", { cache: "no-store" }).then((response) => response.json()).then((settings) => {
-  enabled = Boolean(settings.translationEnabled);
-  model = settings.model || "";
-  if (active) redraw();
-}).catch(() => {
-  byId("service").textContent = "暂时无法读取翻译服务配置。";
-});
+async function refreshTranslationStatus() {
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) throw new Error("Translation status unavailable.");
+    const settings = await response.json();
+    enabled = Boolean(settings.translationEnabled);
+    model = settings.model || "";
+    if (active) redraw();
+  } catch {
+    byId("service").textContent = "暂时无法读取翻译服务配置。";
+  }
+}
+
+if (desktop) {
+  const settingsButton = byId("desktop-settings");
+  const translationDialog = byId("desktop-translation");
+  const settingsForm = byId("desktop-translation-form");
+  const keyInput = byId("desktop-key");
+  const modelInput = byId("desktop-model");
+  const error = byId("desktop-settings-error");
+  const save = settingsForm.querySelector("[type=submit]");
+  settingsButton.hidden = false;
+  settingsButton.addEventListener("click", () => {
+    modelInput.value = model || "gpt-6.1-terra";
+    if (enabled) keyInput.placeholder = "已配置，输入新密钥替换；留空并保存可关闭";
+    else keyInput.placeholder = "输入 OpenAI API Key";
+    error.textContent = "";
+    translationDialog.showModal();
+  });
+  byId("desktop-cancel").addEventListener("click", () => translationDialog.close());
+  translationDialog.addEventListener("close", () => {
+    keyInput.value = "";
+    settingsButton.focus();
+  });
+  settingsForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    error.textContent = "";
+    try {
+      await desktop.updateTranslation(keyInput.value.trim(), modelInput.value.trim());
+      stopTranslation();
+      await refreshTranslationStatus();
+      translationDialog.close();
+    } catch {
+      error.textContent = "无法保存设置，请检查密钥和模型名称。";
+    } finally {
+      save.disabled = false;
+    }
+  });
+}
+void refreshTranslationStatus();
 const sharedPost = new URL(location.href).searchParams.get("post");
 if (sharedPost) {
   address.value = sharedPost;

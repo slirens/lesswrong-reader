@@ -1,14 +1,14 @@
 # LessWrong Reader
 
-**English** · [简体中文](i18n/README.zh.md) · [日本語](i18n/README.ja.md) · [Español](i18n/README.es.md) · [Deutsch](i18n/README.de.md) · [Français](i18n/README.fr.md) · [Русский](i18n/README.ru.md) · [Português](i18n/README.pt.md) · [Bahasa Indonesia](i18n/README.id.md)
+**English** · [简体中文](i18n/README.zh.md) · [日本語](i18n/README.ja.md) · [Español](i18n/README.es.md) · [Deutsch](i18n/README.de.md) · [Français](i18n/README.fr.md) · [Русский](i18n/README.ru.md) · [Português](i18n/README.pt.md) · [Bahasa Indonesia](i18n/README.id.md) · [한국어](i18n/README.ko.md) · [繁體中文](i18n/README.zh-TW.md)
 
-**Read LessWrong in two languages, paragraph by paragraph.** Open an essay in the Android app, tap **翻译** and check the translation against the original as you read. Follow a footnote, jump into the discussion or save a passage without copying the post into a chat.
+**Read LessWrong in two languages, paragraph by paragraph.** Open an essay on Android, tap the arrow next to **Translate** and choose **Bilingual**. Follow a footnote, jump into the discussion or save a passage without copying the post into a chat.
 
-[Android APK](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.0-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-arm64-setup.exe) · [Self-host the web reader](portable/README.md) · [All releases](https://github.com/slirens/lesswrong-reader/releases)
+[Android APK](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-arm64-setup.exe) · [Self-host the web reader](portable/README.md) · [All releases](https://github.com/slirens/lesswrong-reader/releases)
 
-![Android reading view showing the English sample essay “Why Agents Fail Silently” beside its Chinese translation](docs/assets/compare.png)
+![Sample · English to Simplified Chinese](docs/assets/compare-en.png)
 
-*Android layout preview with the bundled sample. [See the outline in dark mode](docs/assets/contents.png).*
+*Sample · English to Simplified Chinese · [Dark mode](docs/assets/contents-en.png) · [Try the example](https://slirens.github.io/lesswrong-reader/)*
 
 ## Choose your edition
 
@@ -20,19 +20,19 @@
 | iPadOS 17+ | [Xcode project](platforms/ipados/README.md) | Source only. No signed iPad app published |
 | HarmonyOS NEXT | [DevEco Studio project](platforms/harmonyos/README.md) | Source only. Reading mode uses your own HTTPS web reader |
 
-Android v1.0.0 is a **debug APK**. The two Windows v1.0.1 installers are **unsigned**. Check the [SHA-256 hashes](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/SHA256SUMS.txt) before installing. Android was tested on an OPPO Pad 3 Pro. The Windows x64 build was smoke-tested. ARM64 hardware testing is still pending.
+Android v1.0.2 is a debug APK. Both Windows installers are unsigned. Verify the [SHA-256 hashes](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/SHA256SUMS.txt). ARM64 hardware testing is pending.
 
 ## Try a post on Android
 
-1. **Start with the original.** Open a post from the homepage or share a link to Reader. Tap the arrow beside **翻译** → **原文排版** for a clean reading view. No AI account is needed for the original.
-2. **Compare the wording.** Choose **目标语言** (target language) and a translation service. Select **原文与中文对照** for English and Chinese. The label follows your language choice. Wide landscape windows show columns. Narrow windows keep each translation under its paragraph.
-3. **Follow the discussion.** Tap **目录与评论** for sections and replies. Double-tap article text to save the post or hold a paragraph to save just that passage. **退出阅读模式** returns to the live page.
+1. Open a public post. Choose **Translate ▾ → Original** for a clean layout without signing in.
+2. For the example above, choose **Target language → 简体中文**, then **Bilingual**. Tap **Translate** for the translation alone. **Exit reader** returns to the live page.
+3. Use **Contents & comments** to jump. Double-tap article text to save the post, or press and hold, drag the selection handles and choose **Selection** to work on a passage.
 
 The reader prioritizes the text near your current position. On Android it can also translate visible post titles, footnotes, link text and accessible replies, including collapsed ones. The site keeps control of its filters and pagination.
 
 ## Languages, keys and cost
 
-**The interface is mainly in Chinese.** The nine guides above cover the same app. Android offers Simplified Chinese, Traditional Chinese, English, Japanese and Korean as translation targets. Windows and the web edition offer both Chinese scripts and Japanese.
+Android, Windows and web support all 11 targets listed above. The main controls and default target follow your system. Picking a target saves it for future sessions. Choose **Follow system** to reset. Some secondary panels still use Chinese.
 
 - **Android** accepts an eligible ChatGPT plan or your own API key for OpenAI, Gemini, Claude, DeepSeek, Kimi, GLM or a compatible endpoint. You can choose a model and available reasoning settings, then review reported token usage on this device.
 - **Windows and web** use the OpenAI API. The Windows key lasts for the session. A self-hosted server keeps its key on the host.

@@ -119,8 +119,11 @@ final class TranslationConnections {
         if (!id.equals(input.optString("connectionId", id)) || !revision.equals(input.optString("revision", revision))) {
             throw new ChatGptClient.RequestException("canceled");
         }
+        ReaderLanguage target = input.has("language") ? ReaderLanguage.fromCode(input.optString("language"))
+                : ReaderLanguage.system();
+        if (target == null) throw new ChatGptClient.RequestException("invalid_request");
         return new Snapshot(id, revision, generation, observedPlanSession, input.optString("model"),
-                input.optString("language", "zh-CN"), input.optString("effort"));
+                target.code, input.optString("effort"));
     }
 
     synchronized boolean isCurrent(Snapshot snapshot) {

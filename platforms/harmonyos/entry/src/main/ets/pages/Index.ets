@@ -13,7 +13,7 @@ struct Index {
   @State private editing: boolean = true;
   @State private showingSite: boolean = false;
   @State private siteUrl: string = LESSWRONG_HOME;
-  @State private error: string = '';
+  @State private error: ResourceStr = '';
   @State private authPending: boolean = false;
   @State private password: string = '';
   private readerController: webview.WebviewController = new webview.WebviewController();
@@ -38,7 +38,7 @@ struct Index {
           return;
         }
       } catch (_) {
-        this.error = '无法读取已保存的阅读器地址。';
+        this.error = $r('app.string.read_error');
       }
     }
     this.showSite();
@@ -69,7 +69,7 @@ struct Index {
   private connect(): void {
     const nextOrigin = readerOrigin(this.originInput);
     if (!nextOrigin) {
-      this.error = '请输入 HTTPS 站点地址，例如 https://reader.example.com。';
+      this.error = $r('app.string.invalid');
       return;
     }
     this.readerController = new webview.WebviewController();
@@ -86,10 +86,10 @@ struct Index {
       try {
         store.putSync(ORIGIN_KEY, nextOrigin);
         store.flush().catch(() => {
-          this.error = '已连接。应用无法记住此地址。';
+          this.error = $r('app.string.save_error');
         });
       } catch (_) {
-        this.error = '已连接。应用无法记住此地址。';
+        this.error = $r('app.string.save_error');
       }
     }
   }
@@ -149,7 +149,7 @@ struct Index {
     const current = this.currentSiteUrl();
     const link = readerLinkForPost(this.origin, current);
     if (!link) {
-      this.error = '打开一篇 LessWrong 帖子后，即可进入阅读器。';
+      this.error = $r('app.string.need_post');
       return;
     }
     if (!this.origin) {
@@ -197,7 +197,7 @@ struct Index {
   }
 
   @Builder
-  private action(label: string, run: () => void) {
+  private action(label: ResourceStr, run: () => void) {
     Button(label)
       .height(48)
       .padding({ left: 14, right: 14 })
@@ -214,12 +214,12 @@ struct Index {
           .fontSize(28)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.text_primary'))
-        Text('连接自托管阅读器的 HTTPS 地址，即可阅读和翻译 LessWrong 公开文章。')
+        Text($r('app.string.intro'))
           .fontSize(16)
           .fontColor($r('app.color.text_secondary'))
         TextInput({ text: this.originInput, placeholder: 'https://reader.example.com' })
           .type(InputType.URL)
-          .accessibilityText('阅读器 HTTPS 地址')
+          .accessibilityText($r('app.string.origin'))
           .height(52)
           .maxLength(2048)
           .onChange((value) => { this.originInput = value; this.error = ''; })
@@ -228,8 +228,8 @@ struct Index {
           Text(this.error)
             .fontColor($r('app.color.text_error'))
         }
-        this.action('连接', () => this.connect())
-        this.action('取消', () => this.cancelSettings())
+        this.action($r('app.string.connect'), () => this.connect())
+        this.action($r('app.string.cancel_button'), () => this.cancelSettings())
       }
       .alignItems(HorizontalAlign.Start)
       .constraintSize({ maxWidth: 520 })
@@ -244,22 +244,22 @@ struct Index {
   private signInForm() {
     Scroll() {
       Column({ space: 16 }) {
-        Text('访问阅读器')
+        Text($r('app.string.sign_in'))
           .fontSize(24)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.text_primary'))
         Text(this.origin)
           .fontSize(15)
           .fontColor($r('app.color.text_secondary'))
-        TextInput({ text: this.password, placeholder: '阅读器访问密码' })
+        TextInput({ text: this.password, placeholder: $r('app.string.password') })
           .type(InputType.Password)
           .enableAutoFill(false)
-          .accessibilityText('阅读器访问密码')
+          .accessibilityText($r('app.string.password'))
           .height(52)
           .onChange((value) => { this.password = value; })
           .onSubmit(() => this.signIn())
-        this.action('继续', () => this.signIn())
-        this.action('取消', () => this.editReader())
+        this.action($r('app.string.go_on'), () => this.signIn())
+        this.action($r('app.string.cancel_button'), () => this.editReader())
       }
       .alignItems(HorizontalAlign.Start)
       .constraintSize({ maxWidth: 520 })
@@ -304,7 +304,7 @@ struct Index {
       .onHttpAuthRequest((event) => event ? this.handleAuth(event) : false)
       .onErrorReceive((event) => {
         if (event?.request.isMainFrame()) {
-          this.error = '无法访问阅读器。请检查网络和服务器的 HTTPS 证书。';
+          this.error = $r('app.string.network_error');
         }
       })
   }
@@ -344,14 +344,14 @@ struct Index {
         Row({ space: 8 }) {
           if (this.showingSite) {
             if (this.origin) {
-              this.action('返回阅读器', () => this.closeSite())
+              this.action($r('app.string.back'), () => this.closeSite())
             } else {
-              this.action('连接设置', () => this.editReader())
+              this.action($r('app.string.settings'), () => this.editReader())
             }
-            this.action('在阅读器中打开', () => this.openPost())
+            this.action($r('app.string.open_post'), () => this.openPost())
           } else if (!this.authPending) {
             this.action('LessWrong', () => this.showSite(this.siteUrl))
-            this.action('连接设置', () => this.editReader())
+            this.action($r('app.string.settings'), () => this.editReader())
           }
         }
         .width('100%')

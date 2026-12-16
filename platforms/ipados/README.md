@@ -24,11 +24,13 @@ xcodebuild -project LessWrongReader.xcodeproj -scheme LessWrongReader \
 
 ## Read and translate
 
-The controls are in Chinese. Open a public post, wait for it to load and select **… → 阅读原文** to read without a key. **本文目录** lists the headings when available. Select **退出** to go back to the original page for images, comments and interactive elements.
+Open a public post, wait for it to load and select **… → Read original** to read without a key. **Contents** lists the headings when available. Select **Exit** to go back to the original page for images, comments and interactive elements.
 
-For the title and article text, use **… → 翻译服务** to save an OpenAI API key, choose a model and select Simplified Chinese, Traditional Chinese or Japanese. Tap **翻译** to start. **对照** shows the translation below each original paragraph. Pause and resume within the same article. Changing model or language clears the current translations.
+The v1.0.2 project includes controls and translation targets for English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, German, French, Russian, Portuguese and Indonesian. The target defaults to **Follow system**. Choosing a language saves it for future sessions without changing the interface language.
 
-The app stores the key in the device Keychain. Use **移除本机密钥** to delete it. Translation sends text directly to `api.openai.com` and uses your API project's quota. The [model selector](Reader/Translation.swift) lists `gpt-6-luna` and `gpt-6.1-terra`. Availability depends on your project. If both fail, check model access and API quota.
+Under **… → Translation settings**, enter an OpenAI API key, tap **Save key** and choose a **Model** and **Target language**. Tap **Done**, then **Translate** to translate the title and article. **Bilingual** shows the translation below each original paragraph. Pause and resume within the same article. Changing the model or target language clears the current translations.
+
+The app stores the key in the device Keychain. Use **Remove saved key** to delete it. Translation sends text directly to `api.openai.com` and uses your API project's quota. The [model selector](Reader/Translation.swift) lists `gpt-6-luna` and `gpt-6.1-terra`. Availability depends on your project. If both fail, check model access and API quota.
 
 ## Distribution
 
@@ -48,9 +50,11 @@ Use [TestFlight](https://developer.apple.com/testflight/) for beta distribution.
 
 ### 阅读和翻译
 
-等待公开帖子加载完成后，点「… → 阅读原文」，无需密钥。有章节标题时，可从「本文目录」跳转。查看图片、评论和交互内容时，点「退出」回到原网页。
+等待公开帖子加载完成后，点「… → 阅读原文」，无需密钥。有章节标题时，可从「目录」跳转。查看图片、评论和交互内容时，点「退出」回到原网页。
 
-在「… → 翻译服务」保存个人 OpenAI API 密钥，选择模型和简体中文、繁体中文或日文。点「翻译」处理标题与正文，点「对照」在原文各段下方显示译文。同一篇文章内可暂停和继续翻译。更换语言或模型会清空当前译文。
+v1.0.2 工程的界面和目标语言都支持英语、简体中文、繁体中文、日语、韩语、西班牙语、德语、法语、俄语、葡萄牙语和印度尼西亚语。目标语言默认「跟随系统」。手动选择后，下次启动仍沿用所选语言，不影响界面语言。
+
+在「… → 翻译设置」输入个人 OpenAI API 密钥，点「保存密钥」，选择「模型」和「目标语言」。点「完成」后再点「翻译」处理标题与正文，点「对照」在原文各段下方显示译文。同一篇文章内可暂停和继续翻译。更换目标语言或模型会清空当前译文。
 
 密钥保存在本机钥匙串，点「移除本机密钥」即可删除。翻译文本直接发送至 `api.openai.com`，消耗对应 API 项目的额度。[模型菜单](Reader/Translation.swift)列出 `gpt-6-luna` 和 `gpt-6.1-terra`，实际可用性取决于项目权限。请求失败时请检查模型权限和 API 额度。
 

@@ -79,7 +79,7 @@ final class WebsiteTools extends Dialog {
         close.setImageDrawable(theme.icon(R.drawable.reader_close, theme.ink));
         close.setScaleType(ImageView.ScaleType.CENTER);
         close.setPadding(0, 0, 0, 0);
-        close.setContentDescription("关闭侧栏");
+        close.setContentDescription(getContext().getString(R.string.reader_close));
         close.setBackground(theme.control(Color.TRANSPARENT, 8));
         close.setOnClickListener(view -> dismiss());
         top.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -93,22 +93,22 @@ final class WebsiteTools extends Dialog {
         setAccount(connected, false, "", "", "", -1);
         rule(content);
 
-        TextView siteTitle = heading("LessWrong 站点", true);
-        siteTitle.setContentDescription("LessWrong 站点导航，在 Reader 内打开");
+        TextView siteTitle = heading(getContext().getString(R.string.reader_site), true);
+        siteTitle.setContentDescription(getContext().getString(R.string.reader_site));
         content.addView(siteTitle);
         site = column();
         content.addView(site);
-        content.addView(heading("Reader 工具", false));
+        content.addView(heading(getContext().getString(R.string.reader_tools), false));
         LinearLayout local = column();
         local.setBackground(theme.shape(theme.surface2, 12));
         local.setPadding(dp(4), dp(4), dp(4), dp(4));
         content.addView(local);
-        bookmark = canBookmarkArticle ? addTool(local, "收藏本文", "bookmark-article", R.drawable.reader_bookmark) : null;
-        addTool(local, "我的收藏", "bookmarks", R.drawable.reader_star);
-        addTool(local, "阅读记录", "history", R.drawable.reader_history);
-        addTool(local, "阅读设置", "settings", R.drawable.reader_settings);
-        addTool(local, "翻译模型", "translation-settings", R.drawable.reader_chip);
-        addTool(local, "PDF 文库", "pdf-library", R.drawable.reader_pdf);
+        bookmark = canBookmarkArticle ? addTool(local, getContext().getString(R.string.reader_save), "bookmark-article", R.drawable.reader_bookmark) : null;
+        addTool(local, getContext().getString(R.string.reader_bookmarks), "bookmarks", R.drawable.reader_star);
+        addTool(local, getContext().getString(R.string.reader_history), "history", R.drawable.reader_history);
+        addTool(local, getContext().getString(R.string.reader_settings), "settings", R.drawable.reader_settings);
+        addTool(local, getContext().getString(R.string.reader_model), "translation-settings", R.drawable.reader_chip);
+        addTool(local, getContext().getString(R.string.reader_pdf), "pdf-library", R.drawable.reader_pdf);
         setContentView(scroll);
         setCanceledOnTouchOutside(true);
     }
@@ -173,33 +173,33 @@ final class WebsiteTools extends Dialog {
     private void setAccount(boolean connected, boolean plan, String provider, String name, String status, long tokens) {
         boolean repair = !connected && !status.isEmpty() && !name.trim().isEmpty();
         boolean hasConnection = connected || repair;
-        String label = connected ? "翻译服务" : "连接翻译服务";
+        String label = connected ? getContext().getString(R.string.reader_services) : getContext().getString(R.string.reader_connect);
         if (hasConnection) {
             String alias = name.replaceAll("[\\p{Cc}\\p{Cf}]", " ").trim();
             if (alias.contains("@")) alias = alias.replaceAll("([^\\s@])[^\\s@]*@[^\\s@]+", "$1•••");
-            String service = plan ? "ChatGPT 套餐" : provider.isEmpty() ? "翻译服务" : provider + " API";
+            String service = plan ? getContext().getString(R.string.reader_plan) : provider.isEmpty() ? getContext().getString(R.string.reader_services) : provider + " API";
             boolean showAlias = !alias.isEmpty() && !alias.equalsIgnoreCase(service)
                     && !alias.equalsIgnoreCase(provider) && !(plan && "ChatGPT 账号".equals(alias));
-            label = service + (showAlias ? " · " + alias : "") + (repair ? " · 修复连接" : "");
+            label = service + (showAlias ? " · " + alias : "") + (repair ? " · " + getContext().getString(R.string.reader_repair) : "");
         }
         account.setText(label);
         account.setCompoundDrawablesRelative(theme.icon(plan ? R.drawable.reader_users : R.drawable.reader_chip,
                 hasConnection ? theme.ink : theme.link), null, theme.icon(R.drawable.reader_chevron_right, theme.muted), null);
-        account.setContentDescription(hasConnection ? "翻译服务，" + label : label);
+        account.setContentDescription(label);
         account.setTextColor(connected ? theme.ink : theme.link);
         account.setMaxLines(2);
         account.setEllipsize(TextUtils.TruncateAt.END);
 
         usage.setVisibility(hasConnection ? View.VISIBLE : View.GONE);
-        String value = tokens > 0 ? "本机本月翻译　"
-                + NumberFormat.getIntegerInstance(Locale.getDefault()).format(tokens) + " Token" : "查看本机翻译用量";
+        String value = tokens > 0 ? getContext().getString(R.string.reader_month) + " · "
+                + NumberFormat.getIntegerInstance(Locale.getDefault()).format(tokens) + " Token" : getContext().getString(R.string.reader_usage);
         usage.setText(value);
-        usage.setContentDescription(tokens > 0 ? value + "，查看详情" : value);
+        usage.setContentDescription(value);
     }
 
     void setArticleBookmarked(boolean saved) {
         if (bookmark == null) return;
-        bookmark.setText(saved ? "已收藏" : "收藏本文");
+        bookmark.setText(saved ? getContext().getString(R.string.reader_saved) : getContext().getString(R.string.reader_save));
         bookmark.setSelected(saved);
         bookmark.setTypeface(theme.sans(), saved ? Typeface.BOLD : Typeface.NORMAL);
         addRowIcons(bookmark, saved ? R.drawable.reader_bookmark_check : R.drawable.reader_bookmark,
@@ -224,8 +224,34 @@ final class WebsiteTools extends Dialog {
         }
     }
 
+    // Keep fetched events and unknown links intact. Resolve cached site IDs in the current locale.
+    private String siteLabel(JSONObject group) {
+        int resource = switch (group.optString("id")) {
+            case "home" -> R.string.reader_home;
+            case "posts" -> R.string.reader_posts;
+            case "concepts" -> R.string.reader_concepts;
+            case "library" -> R.string.reader_library;
+            case "events" -> R.string.reader_events;
+            case "more" -> R.string.reader_more;
+            case "subscribe" -> R.string.reader_subscribe;
+            case "highlights" -> R.string.reader_highlights;
+            case "best" -> R.string.reader_best;
+            case "leaderboard" -> R.string.reader_leaderboard;
+            case "about" -> R.string.reader_about;
+            case "faq" -> R.string.reader_faq;
+            default -> 0;
+        };
+        if (resource != 0) return getContext().getString(resource);
+        return switch (group.optString("id")) {
+            case "hpmor" -> "HPMOR";
+            case "rationality" -> "Rationality: A–Z";
+            case "album" -> "LW the Album";
+            default -> group.optString("label");
+        };
+    }
+
     private void addSiteGroup(JSONObject group) {
-        String label = group.optString("label");
+        String label = siteLabel(group);
         if (label.isEmpty()) return;
         String id = group.optString("id", label);
         JSONArray children = group.optJSONArray("children");
@@ -268,7 +294,7 @@ final class WebsiteTools extends Dialog {
             } else {
                 addRowIcons(toggle, siteIcon(id), theme.ink, indicator);
             }
-            toggle.setContentDescription((open ? "收起" : "展开") + label);
+            toggle.setContentDescription((open ? getContext().getString(R.string.reader_collapse) : getContext().getString(R.string.reader_expand)) + " " + label);
         };
         toggle.setOnClickListener(view -> {
             expanded.put(id, links.getVisibility() != View.VISIBLE);
@@ -282,7 +308,7 @@ final class WebsiteTools extends Dialog {
     }
 
     private Button siteLink(JSONObject item, boolean child) {
-        String label = item.optString("label");
+        String label = siteLabel(item);
         String url = item.optString("url");
         String command = item.optString("action");
         boolean selected = !url.isEmpty() && isCurrent(Uri.parse(url));
@@ -307,7 +333,7 @@ final class WebsiteTools extends Dialog {
             link.setBackground(background);
             link.setTextColor(theme.link);
             link.setTypeface(theme.sans(), Typeface.BOLD);
-            link.setContentDescription(label + "，当前页面");
+            link.setContentDescription(label);
         }
         return link;
     }

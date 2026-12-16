@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "Ajustes" },
+    { "name": "open_post", "value": "Abrir no Reader" },
+    { "name": "back", "value": "Voltar ao Reader" },
+    { "name": "connect", "value": "Conectar" },
+    { "name": "go_on", "value": "Continuar" },
+    { "name": "sign_in", "value": "Entrar no Reader" },
+    { "name": "password", "value": "Senha do Reader" },
+    { "name": "intro", "value": "Conecte seu leitor HTTPS auto-hospedado para ler e traduzir artigos públicos do LessWrong." },
+    { "name": "invalid", "value": "Insira um endereço HTTPS como https://reader.example.com." },
+    { "name": "save_error", "value": "Conectado. Não foi possível salvar o endereço." },
+    { "name": "network_error", "value": "Verifique sua rede e o certificado HTTPS do servidor." },
+    { "name": "read_error", "value": "Não foi possível carregar o endereço salvo." },
+    { "name": "cancel_button", "value": "Cancelar" },
+    { "name": "need_post", "value": "Primeiro abra um artigo do LessWrong." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

@@ -1,44 +1,44 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>LessWrong 阅读器</title>
+  <title>LessWrong Reader</title>
   <link rel="stylesheet" href="/reader.css">
   <script src="/reader.js" type="module"></script>
 </head>
 <body>
-  <a class="skip" href="#main">跳到正文</a>
+  <a class="skip" href="#main" data-label="skip">Skip to article</a>
   <header class="toolbar">
     <div class="toolbar-heading">
-      <div class="identity">LessWrong <span>阅读器</span></div>
-      <button type="button" id="desktop-settings" hidden>翻译设置</button>
+      <div class="identity">LessWrong <span>Reader</span></div>
+      <button type="button" id="desktop-settings" hidden data-label="settings">Translation settings</button>
     </div>
     <form id="open">
-      <label for="address">文章网址</label>
+      <label for="address" data-label="address">Post URL</label>
       <div class="open-row">
         <input id="address" type="url" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
           maxlength="2048" required placeholder="https://www.lesswrong.com/posts/…">
-        <button type="submit">打开文章</button>
+        <button type="submit" data-label="open">Open post</button>
       </div>
     </form>
   </header>
 
   <dialog id="desktop-translation" aria-labelledby="desktop-translation-heading">
     <form id="desktop-translation-form">
-      <h2 id="desktop-translation-heading">翻译设置</h2>
-      <p>使用 OpenAI API 额度。密钥仅在此次运行中使用，退出应用后清除。</p>
+      <h2 id="desktop-translation-heading" data-label="settings">Translation settings</h2>
+      <p data-label="quota">Uses your OpenAI API quota. The key is cleared when you quit the app.</p>
       <label for="desktop-key">OpenAI API Key</label>
       <input type="password" id="desktop-key" maxlength="512" autocomplete="off" spellcheck="false"
-        placeholder="留空并保存可关闭翻译">
-      <label for="desktop-model">模型</label>
+        placeholder="OpenAI API key">
+      <label for="desktop-model" data-label="model">Model</label>
       <input type="text" id="desktop-model" maxlength="100" autocomplete="off" spellcheck="false"
         pattern="[A-Za-z0-9][A-Za-z0-9._:\-]{0,99}" required>
       <p id="desktop-settings-error" role="alert"></p>
       <div class="settings-actions">
-        <button type="button" id="desktop-cancel">取消</button>
-        <button type="submit">保存</button>
+        <button type="button" id="desktop-cancel" data-label="cancel">Cancel</button>
+        <button type="submit" data-label="save">Save</button>
       </div>
     </form>
   </dialog>
@@ -46,9 +46,9 @@
   <main id="main" tabindex="-1">
     <p id="status" class="status" role="status" aria-live="polite"></p>
     <section id="welcome" class="welcome">
-      <h1>专注阅读 LessWrong</h1>
-      <p>粘贴任一公开文章的网址即可阅读，按需要切换原文、译文或对照。</p>
-      <a href="https://www.lesswrong.com/allPosts" target="_blank" rel="noopener noreferrer">浏览 LessWrong 文章 ↗</a>
+      <h1 data-label="welcome">Read LessWrong</h1>
+      <p data-label="intro">Paste a public post link to read the original, a translation or both.</p>
+      <a href="https://www.lesswrong.com/allPosts" target="_blank" rel="noopener noreferrer" data-label="browse">Browse LessWrong posts ↗</a>
     </section>
 
     <article id="article" hidden data-mode="original" aria-busy="false">
@@ -56,28 +56,24 @@
         <h1 id="title" tabindex="-1" dir="auto"></h1>
         <p id="title-translation" dir="auto" hidden></p>
         <p id="author" dir="auto"></p>
-        <a id="source" target="_blank" rel="noopener noreferrer">LessWrong 原文 ↗</a>
+        <a id="source" target="_blank" rel="noopener noreferrer" data-label="source">View on LessWrong ↗</a>
       </header>
 
       <div class="controls">
         <fieldset id="view">
-          <legend class="visually-hidden">阅读视图</legend>
-          <label><input type="radio" name="view" value="original" checked><span>原文</span></label>
-          <label><input type="radio" name="view" value="translation"><span>译文</span></label>
-          <label><input type="radio" name="view" value="parallel"><span>对照</span></label>
+          <legend class="visually-hidden" data-label="view">Reading mode</legend>
+          <label><input type="radio" name="view" value="original" checked><span data-label="original">Original</span></label>
+          <label><input type="radio" name="view" value="translation"><span data-label="translation">Translation</span></label>
+          <label><input type="radio" name="view" value="parallel"><span data-label="parallel">Bilingual</span></label>
         </fieldset>
-        <label class="language" for="language"><span>译成</span>
-          <select id="language">
-            <option value="zh-CN">简体中文</option>
-            <option value="zh-TW">繁體中文</option>
-            <option value="ja">日本語</option>
-          </select>
+        <label class="language" for="language"><span data-label="target">Target language</span>
+          <select id="language"></select>
         </label>
-        <button id="translate" type="button">翻译当前页</button>
-        <button id="stop" type="button" hidden>暂停翻译</button>
+        <button id="translate" type="button" data-label="translate">Translate</button>
+        <button id="stop" type="button" hidden data-label="stop">Pause</button>
       </div>
-      <p id="service" class="service">正在检查翻译服务…</p>
-      <details id="contents" hidden><summary>文章目录</summary><ol id="outline"></ol></details>
+      <p id="service" class="service"></p>
+      <details id="contents" hidden><summary data-label="contents">Contents</summary><ol id="outline"></ol></details>
       <div id="blocks"></div>
     </article>
   </main>

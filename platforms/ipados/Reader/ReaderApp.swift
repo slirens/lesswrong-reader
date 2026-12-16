@@ -9,16 +9,16 @@ struct ReaderApp: App {
 }
 
 private enum ReadingMode: String, CaseIterable, Identifiable {
-    case original = "原文"
-    case translated = "译文"
-    case parallel = "对照"
+    case original = "Original"
+    case translated = "Translation"
+    case parallel = "Bilingual"
 
     var id: Self { self }
 }
 
 struct ReaderView: View {
     @StateObject private var browser = ReaderBrowser()
-    @AppStorage("reader.language") private var language: TranslationLanguage = .simplifiedChinese
+    @AppStorage("reader.language") private var language: TranslationLanguage = .system
     @AppStorage("reader.model") private var model: TranslationModel = .luna
     @FocusState private var addressFocused: Bool
     @State private var address = ReaderBrowser.home.absoluteString
@@ -47,7 +47,7 @@ struct ReaderView: View {
         .onChange(of: browser.currentURL) { url in
             if !addressFocused, let url { address = url.absoluteString }
         }
-        .onChange(of: language) { _ in resetTranslation() }
+        .onChange(of: language.resolved) { _ in resetTranslation() }
         .onChange(of: model) { _ in resetTranslation() }
         .sheet(isPresented: $showSettings, onDismiss: finishSettings) {
             TranslationSettings(language: $language, model: $model)
@@ -56,7 +56,7 @@ struct ReaderView: View {
             get: { error != nil || browser.failure != nil },
             set: { if !$0 { error = nil; browser.failure = nil } }
         )) {
-            Button("确定", role: .cancel) { error = nil; browser.failure = nil }
+            Button("OK", role: .cancel) { error = nil; browser.failure = nil }
         } message: {
             Text(error ?? browser.failure ?? "")
         }
@@ -70,8 +70,8 @@ struct ReaderView: View {
                 Image(systemName: "chevron.backward").frame(minWidth: 36, minHeight: 44)
             }
             .disabled(article == nil && !browser.canGoBack)
-            .accessibilityLabel("返回")
-            TextField("LessWrong 地址", text: $address)
+            .accessibilityLabel("Back")
+            TextField("Post URL", text: $address)
                 .focused($addressFocused)
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
@@ -82,35 +82,35 @@ struct ReaderView: View {
                 .frame(minHeight: 44)
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
             if article != nil {
-                Button("退出", action: exitReading)
+                Button("Exit", action: exitReading)
                     .frame(minHeight: 44)
-                    .accessibilityLabel("退出阅读模式")
+                    .accessibilityLabel("Exit reader")
             } else {
-                Button("翻译", action: beginReading)
+                Button("Translate", action: beginReading)
                     .buttonStyle(.borderedProminent)
                     .tint(.red)
                     .disabled(browser.loading || translating)
                     .frame(minHeight: 44)
             }
             Menu {
-                Button("LessWrong 首页", systemImage: "house") {
+                Button("Home", systemImage: "house") {
                     exitReading()
                     browser.open(ReaderBrowser.home)
                 }
-                Button("翻译服务", systemImage: "slider.horizontal.3") {
+                Button("Translation settings", systemImage: "slider.horizontal.3") {
                     stopTranslation()
                     showSettings = true
                 }
                 if article == nil, browser.canTranslate {
-                    Button("阅读原文", systemImage: "book") { beginReading(translate: false) }
+                    Button("Read original", systemImage: "book") { beginReading(translate: false) }
                 }
                 if article == nil, let url = browser.currentURL {
-                    ShareLink(item: url) { Label("分享当前网页", systemImage: "square.and.arrow.up") }
+                    ShareLink(item: url) { Label("Share page", systemImage: "square.and.arrow.up") }
                 }
             } label: {
                 Image(systemName: "ellipsis").frame(minWidth: 36, minHeight: 44)
             }
-            .accessibilityLabel("Reader 工具")
+            .accessibilityLabel("Tools")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
@@ -119,17 +119,17 @@ struct ReaderView: View {
     private func readingView(_ article: ReaderArticle) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Picker("阅读显示", selection: $mode) {
-                    ForEach(ReadingMode.allCases) { Text($0.rawValue).tag($0) }
+                Picker("Reading mode", selection: $mode) {
+                    ForEach(ReadingMode.allCases) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .frame(maxWidth: 320)
                 Spacer()
                 if translating {
-                    ProgressView().accessibilityLabel("翻译中")
-                    Button("暂停") { stopTranslation() }
+                    ProgressView().accessibilityLabel("Translating…")
+                    Button("Pause") { stopTranslation() }
                 } else if translations[0] == nil || article.blocks.contains(where: { $0.kind != .code && translations[$0.id] == nil }) {
-                    Button(translations.isEmpty ? "翻译" : "继续翻译") { startTranslation(article) }
+                    Button(translations.isEmpty ? String(localized: "Translate") : String(localized: "Resume")) { startTranslation(article) }
                 }
             }
             .padding(.horizontal, 16)
@@ -141,7 +141,7 @@ struct ReaderView: View {
                         titleView(article)
                         let headings = article.blocks.filter { $0.kind == .heading }
                         if !headings.isEmpty {
-                            Menu("本文目录") {
+                            Menu("Contents") {
                                 ForEach(headings) { block in
                                     Button(translations[block.id] ?? block.text) {
                                         withAnimation { proxy.scrollTo(block.id, anchor: .top) }
@@ -193,7 +193,7 @@ struct ReaderView: View {
     private func openAddress() {
         guard let url = URL(string: address.trimmingCharacters(in: .whitespacesAndNewlines)),
               ReaderBrowser.isSiteURL(url) else {
-            error = "请输入 LessWrong 网站的 HTTPS 链接。"
+            error = String(localized: "Enter a public LessWrong post URL starting with https://.")
             return
         }
         addressFocused = false
@@ -207,7 +207,7 @@ struct ReaderView: View {
 
     private func beginReading(translate: Bool) {
         guard browser.canTranslate else {
-            error = "请先打开 LessWrong 的一篇文章。"
+            error = String(localized: "Open a LessWrong post first.")
             return
         }
         guard translationTask == nil else { return }
@@ -255,7 +255,7 @@ struct ReaderView: View {
             showSettings = true
             return
         }
-        let api = TranslationAPI(key: key, model: model, language: language)
+        let api = TranslationAPI(key: key, model: model, language: language.resolved)
         let title = ReaderBlock(id: 0, kind: .heading, text: article.title)
         let pending = ([title] + article.blocks).filter { $0.kind != .code && translations[$0.id] == nil }
         var next = 0
@@ -313,34 +313,34 @@ private struct TranslationSettings: View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField(hasKey ? "输入新的 API 密钥" : "输入 API 密钥", text: $apiKey)
+                    SecureField(hasKey ? String(localized: "New API key") : String(localized: "API key"), text: $apiKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                    Button("保存密钥") {
+                    Button("Save key") {
                         updateKey { try TranslationKey.save(apiKey.trimmingCharacters(in: .whitespacesAndNewlines)) }
                     }
                     .disabled(apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     if hasKey {
-                        Button("移除本机密钥", role: .destructive) { updateKey(TranslationKey.remove) }
+                        Button("Remove saved key", role: .destructive) { updateKey(TranslationKey.remove) }
                     }
                     if let error { Text(error).foregroundStyle(.red) }
                 } header: {
                     Text("OpenAI API")
                 } footer: {
-                    Text("使用个人 API 密钥。密钥保存在本机钥匙串，翻译请求直接发送至 api.openai.com，并使用对应 API 项目的额度。")
+                    Text("Your key is stored in Keychain. Translation sends text to api.openai.com and uses your API quota.")
                 }
-                Section("翻译偏好") {
-                    Picker("语言", selection: $language) {
+                Section("Preferences") {
+                    Picker("Target language", selection: $language) {
                         ForEach(TranslationLanguage.allCases) { Text($0.label).tag($0) }
                     }
-                    Picker("模型", selection: $model) {
+                    Picker("Model", selection: $model) {
                         ForEach(TranslationModel.allCases) { Text($0.label).tag($0) }
                     }
                 }
             }
-            .navigationTitle("翻译服务")
+            .navigationTitle("Translation settings")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("完成") { dismiss() } }
+            .toolbar { Button("Done") { dismiss() } }
         }
         .task {
             do { hasKey = try TranslationKey.load() != nil } catch { self.error = error.localizedDescription }

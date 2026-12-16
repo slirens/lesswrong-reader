@@ -67,7 +67,8 @@ public final class MainActivity extends Activity {
     private AlertDialog websiteNotice;
     private boolean websiteToolOpen;
     private volatile String pageModel = "";
-    private volatile String pageLanguage = "zh-CN";
+    private volatile String pageLanguage = ReaderLanguage.system().code;
+    private boolean pageFollowsSystem = true;
     private String pageEffort = "";
     private int accountStateGeneration;
     private long lastWebsiteSuggestion = -1;
@@ -339,6 +340,8 @@ public final class MainActivity extends Activity {
 
                 @Override public String translationLanguage() { return pageLanguage; }
 
+                @Override public boolean followsSystemLanguage() { return pageFollowsSystem; }
+
                 @Override public String translationModel() { return pageModel; }
 
                 @Override public long translationSession() { return services.translationSession(); }
@@ -350,8 +353,10 @@ public final class MainActivity extends Activity {
                 }
 
                 @Override public void selectTranslationLanguage(String language) {
-                    if (language.equals(pageLanguage)) return;
-                    applyWebsiteTranslationProfile(pageModel, language, pageEffort);
+                    pageFollowsSystem = ReaderLanguage.SYSTEM.equals(language);
+                    applyWebsiteTranslationProfile(pageModel, pageFollowsSystem ? ReaderLanguage.system().code : language,
+                            pageEffort);
+                    // An explicit choice must stick even when it equals the current system language.
                     runScript("window.ReaderNative.selectWebsiteLanguage(" + JSONObject.quote(language) + ")");
                 }
 
@@ -512,8 +517,8 @@ public final class MainActivity extends Activity {
                         publishChange.run();
                         resumeAction.run();
                     } else if (!"canceled".equals(result.code) && !isDestroyed() && !isFinishing()) {
-                        websiteDialog().setTitle("连接未完成").setMessage(result.message)
-                                .setPositiveButton("确定", null).show();
+                        websiteDialog().setTitle(R.string.reader_connection_failed).setMessage(result.message)
+                                .setPositiveButton(android.R.string.ok, null).show();
                     }
                     done.accept(allowed);
                 }, ignored -> { }),
@@ -970,6 +975,8 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public boolean multiProvider() { return true; }
 
+        @JavascriptInterface public String systemLanguage() { return ReaderLanguage.system().code; }
+
         @JavascriptInterface public void request(int request, String operation, String body) {
             final JSONObject input;
             try {
@@ -1029,9 +1036,9 @@ public final class MainActivity extends Activity {
                 });
                 case "translation-profile" -> runOnUiThread(() -> {
                     try {
-                        services.snapshot(input);
-                        applyWebsiteTranslationProfile(input.optString("model"), input.optString("language", "zh-CN"),
-                                input.optString("effort"));
+                        TranslationConnections.Snapshot profile = services.snapshot(input);
+                        pageFollowsSystem = input.optBoolean("followSystem", pageFollowsSystem);
+                        applyWebsiteTranslationProfile(profile.model(), profile.language(), profile.effort());
                     } catch (ChatGptClient.RequestException ignored) { }
                 });
                 case "import-pdf" -> runOnUiThread(() -> choosePdf(request));
@@ -1045,11 +1052,11 @@ public final class MainActivity extends Activity {
                 case "share" -> runOnUiThread(() -> {
                     Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(Intent.EXTRA_TEXT, input.optString("text"));
-                    startActivity(Intent.createChooser(send, "分享选中内容"));
+                    startActivity(Intent.createChooser(send, getString(R.string.reader_share)));
                 });
                 case "copy" -> runOnUiThread(() -> {
                     android.content.ClipboardManager clipboard = getSystemService(android.content.ClipboardManager.class);
-                    if (clipboard != null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText("选中内容", input.optString("text")));
+                    if (clipboard != null) clipboard.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.reader_share), input.optString("text")));
                 });
                 case "exit" -> runOnUiThread(() -> finish());
                 case "models", "verify-connection", "translate", "explain", "translate-batch" -> {

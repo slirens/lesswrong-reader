@@ -1,3 +1,6 @@
+import { nativeNames, preference, resolveTarget, systemLanguage } from "./languages.mjs";
+import { labels } from "./labels.mjs";
+
 const byId = (id) => document.getElementById(id);
 const form = byId("open");
 const address = byId("address");
@@ -13,6 +16,50 @@ let running = null;
 let enabled = false;
 let model = "";
 const desktop = globalThis.readerDesktop;
+const preferenceKey = "reader.targetLanguage";
+let ui;
+let target;
+let label;
+
+async function applyLocale(manual) {
+  const previous = target;
+  ui = systemLanguage(navigator.language);
+  try {
+    if (desktop) {
+      const settings = await desktop.languages();
+      ui = settings.system;
+      manual ??= settings.saved;
+    } else manual ??= localStorage.getItem(preferenceKey);
+  } catch { /* A private window can still use the system locale. */ }
+  manual = preference(manual);
+  label = labels[ui];
+  document.documentElement.lang = ui;
+  for (const element of document.querySelectorAll("[data-label]")) {
+    element.textContent = label[element.dataset.label];
+  }
+  language.replaceChildren(new Option(label.system + " · " + nativeNames[ui], "system"));
+  for (const [code, name] of Object.entries(nativeNames)) {
+    const option = new Option(name, code);
+    option.lang = code;
+    language.add(option);
+  }
+  language.value = manual;
+  switchTarget(previous);
+}
+
+function switchTarget(previous) {
+  target = resolveTarget(language.value, ui);
+  if (target !== previous) {
+    running?.controller.abort();
+    running = null;
+    status.textContent = "";
+    for (const entry of active?.entries || []) entry.error = "";
+  }
+  if (active) preserveAnchor(redraw);
+}
+
+await applyLocale();
+window.addEventListener("languagechange", () => applyLocale(language.value));
 
 async function request(path, data, signal) {
   const response = await fetch(path, {
@@ -20,53 +67,74 @@ async function request(path, data, signal) {
     body: JSON.stringify(data), signal, cache: "no-store"
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error || "暂时无法完成请求。");
+  if (!response.ok) {
+    const hint = path === "/api/article" ? (response.status === 400 ? label.invalid : label.postError)
+      : response.status === 429 ? label.quotaError : label.modelError;
+    throw new Error((ui === "zh-CN" && result.error) || hint);
+  }
   return result;
 }
 
 function translationFor(entry) {
-  return entry.translations.get(language.value) || "";
+  return entry.translations.get(target) || "";
+}
+
+// Leave unchanged text nodes in place so pending responses don't clear the user's selection.
+function setText(element, value) {
+  if (element.textContent !== value) element.textContent = value;
 }
 
 function displayEntry(entry) {
   const translation = translationFor(entry);
+  if (entry.id === "title") {
+    const translated = article.dataset.mode === "translation" && translation;
+    setText(entry.source, translated || entry.text);
+    entry.source.lang = translated ? target : "en";
+    setText(entry.target, translation);
+    entry.target.lang = target;
+    entry.target.hidden = !translation || article.dataset.mode !== "parallel";
+    return;
+  }
+  if (entry.outline) {
+    const translated = article.dataset.mode !== "original" && translation;
+    setText(entry.outline, translated || entry.text);
+    entry.outline.lang = translated ? target : "en";
+  }
   const pending = running?.pending.has(entry.id);
   entry.source.toggleAttribute("data-fallback", !translation);
-  entry.target.textContent = translation || (pending ? "正在翻译…" : entry.error || "暂未翻译");
+  setText(entry.target, translation || (pending ? label.busy : entry.error || label.missing));
   entry.target.dataset.state = translation ? "ready" : "missing";
-  entry.target.lang = language.value;
+  entry.target.lang = translation ? target : ui;
+  entry.target.hidden = entry.kind === "code";
   if (entry.button) {
     entry.button.hidden = !enabled || entry.kind === "code" || Boolean(translation) || article.dataset.mode === "original";
     entry.button.disabled = Boolean(running);
-    entry.button.textContent = entry.error ? "重试此段" : "翻译此段";
+    entry.button.textContent = entry.error ? label.retry : label.single;
   }
 }
 
 function redraw() {
   if (!active) return;
-  for (const entry of active.entries) {
-    if (entry.id === "title") {
-      const heading = translationFor(entry);
-      entry.source.textContent = article.dataset.mode === "translation" && heading ? heading : entry.text;
-      entry.target.textContent = heading;
-      entry.target.lang = language.value;
-      entry.target.hidden = !heading || article.dataset.mode !== "parallel";
-    } else displayEntry(entry);
-  }
-  const selected = active.entries.filter((entry) => entry.kind !== "code");
-  const done = selected.filter(translationFor).length;
-  const hint = enabled ? "翻译请求会发送给 OpenAI，使用配置的 API 额度。" :
-    desktop ? "在顶部「翻译设置」中填入 OpenAI API Key 后即可翻译。" : "服务端配置 OpenAI API 密钥后即可翻译。";
-  byId("service").textContent = enabled && done > 0 ? done + " / " + selected.length + " 段已翻译 · " + model : hint;
+  for (const entry of active.entries) displayEntry(entry);
+  active.done = active.entries.filter(translationFor).length;
+  updateProgress();
+}
+
+function updateProgress() {
+  const { done, total } = active;
+  const hint = enabled ? label.privacy : desktop ? label.needKey : label.needHost;
+  byId("service").textContent = enabled && done > 0 ? done + " / " + total + " " + label.done + " · " + model : hint;
   translateButton.hidden = Boolean(running);
-  translateButton.disabled = !enabled || done === selected.length;
-  translateButton.textContent = done ? "继续翻译" : "翻译当前页";
+  translateButton.disabled = !enabled || done === total;
+  translateButton.textContent = done && done < total ? label.resume : label.translate;
   stopButton.hidden = !running;
 }
 
 function currentAnchor() {
-  const visible = [...blocks.children].find((element) => element.getBoundingClientRect().bottom > 12);
-  return visible ? [visible, visible.getBoundingClientRect().top] : null;
+  const visible = blocks.children[firstBelow(blocks.children, (element) => element)];
+  if (!visible) return null;
+  const { top } = visible.getBoundingClientRect();
+  return top < window.innerHeight ? [visible, top] : null;
 }
 
 function preserveAnchor(change) {
@@ -93,6 +161,7 @@ function makeBlock(block) {
   const tag = tags[block.kind] || "p";
   const source = document.createElement(tag);
   source.dataset.side = "original";
+  source.lang = "en";
   source.textContent = block.text;
   source.dir = "auto";
   source.tabIndex = -1;
@@ -129,11 +198,12 @@ function showArticle(result) {
       link.href = "#" + block.id;
       link.dir = "auto";
       link.textContent = block.text;
+      entry.outline = link;
       item.append(link);
       outline.append(item);
     }
   }
-  active = { entries };
+  active = { entries, total: entries.filter(entry => entry.kind !== "code").length };
   byId("contents").hidden = !outline.childElementCount;
   byId("contents").open = false;
   byId("author").textContent = result.author;
@@ -151,7 +221,7 @@ async function openArticle(value) {
   const controller = new AbortController();
   opening = controller;
   article.setAttribute("aria-busy", "true");
-  status.textContent = "正在读取公开文章…";
+  status.textContent = label.loading;
   try {
     const result = await request("/api/article", { url: value }, controller.signal);
     if (opening !== controller) return;
@@ -163,7 +233,7 @@ async function openArticle(value) {
     current.hash = "";
     history.replaceState(null, "", current);
   } catch (error) {
-    if (!controller.signal.aborted) status.textContent = error.message;
+    if (!controller.signal.aborted) status.textContent = error instanceof TypeError ? label.error : error.message;
   } finally {
     if (opening === controller) {
       opening = null;
@@ -179,31 +249,36 @@ function stopTranslation() {
   redraw();
 }
 
-function selectNext(queue) {
-  const top = 12;
-  const bottom = window.innerHeight;
-  let nearest = 0;
-  let distance = Infinity;
-  for (const [index, entry] of queue.entries()) {
-    const rect = (entry.wrapper || entry.source).getBoundingClientRect();
-    const offset = rect.bottom < top ? top - rect.bottom : rect.top > bottom ? rect.top - bottom : 0;
-    if (offset < distance) {
-      nearest = index;
-      distance = offset;
-    }
+// Blocks and pending entries are in document order. Avoid scanning every rect per response.
+function firstBelow(items, element) {
+  let low = 0;
+  let high = items.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (element(items[middle]).getBoundingClientRect().bottom <= 12) low = middle + 1;
+    else high = middle;
   }
+  return low;
+}
+
+function selectNext(queue) {
+  const element = entry => entry.wrapper || entry.source;
+  let nearest = firstBelow(queue, element);
+  if (nearest > 0 && (nearest === queue.length ||
+      element(queue[nearest]).getBoundingClientRect().top - window.innerHeight >
+      12 - element(queue[nearest - 1]).getBoundingClientRect().bottom)) nearest--;
   return queue.splice(nearest, 1)[0];
 }
 
 async function startTranslation(entries = active?.entries || []) {
   if (!active || !enabled || running) return;
-  const lang = language.value;
+  const lang = target;
   const queue = entries.filter((entry) => entry.kind !== "code" && !entry.translations.has(lang));
   if (!queue.length) return;
   if (article.dataset.mode === "original") setMode("parallel");
   const task = { controller: new AbortController(), pending: new Set(), failed: 0 };
   running = task;
-  status.textContent = "正在翻译阅读位置附近的段落…";
+  status.textContent = label.progress;
   redraw();
 
   async function worker() {
@@ -217,17 +292,19 @@ async function startTranslation(entries = active?.entries || []) {
         if (running === task) {
           preserveAnchor(() => {
             entry.translations.set(lang, result.translation);
-            redraw();
+            displayEntry(entry);
+            active.done++;
+            updateProgress();
           });
         }
       } catch (error) {
         if (running !== task) return;
-        entry.error = error.message;
+        entry.error = error instanceof TypeError ? label.error : error.message;
         task.failed++;
         queue.length = 0;
       } finally {
         task.pending.delete(entry.id);
-        if (running === task && entry.id !== "title") displayEntry(entry);
+        if (running === task && entry.error) displayEntry(entry);
       }
     }
   }
@@ -235,7 +312,7 @@ async function startTranslation(entries = active?.entries || []) {
   await Promise.all(Array.from({ length: Math.min(3, queue.length) }, worker));
   if (running !== task) return;
   running = null;
-  status.textContent = task.failed ? "有段落翻译失败。已有译文已保留，可以重试单段或继续翻译。" : "翻译已完成。";
+  status.textContent = task.failed ? label.partial : label.complete;
   redraw();
 }
 
@@ -244,15 +321,18 @@ form.addEventListener("submit", (event) => {
   openArticle(address.value);
 });
 byId("view").addEventListener("change", (event) => setMode(event.target.value));
-language.addEventListener("change", () => {
-  stopTranslation();
-  for (const entry of active?.entries || []) entry.error = "";
-  preserveAnchor(redraw);
+language.addEventListener("change", async () => {
+  const code = language.value;
+  switchTarget(target);
+  try {
+    if (desktop) await desktop.saveLanguage(code);
+    else localStorage.setItem(preferenceKey, code);
+  } catch { status.textContent = label.rememberError; }
 });
 translateButton.addEventListener("click", () => startTranslation());
 stopButton.addEventListener("click", () => {
   stopTranslation();
-  status.textContent = "已暂停翻译。";
+  status.textContent = label.paused;
   translateButton.focus();
 });
 async function refreshTranslationStatus() {
@@ -264,7 +344,7 @@ async function refreshTranslationStatus() {
     model = settings.model || "";
     if (active) redraw();
   } catch {
-    byId("service").textContent = "暂时无法读取翻译服务配置。";
+    byId("service").textContent = label.error;
   }
 }
 
@@ -279,8 +359,7 @@ if (desktop) {
   settingsButton.hidden = false;
   settingsButton.addEventListener("click", () => {
     modelInput.value = model || "gpt-6.1-terra";
-    if (enabled) keyInput.placeholder = "已配置，输入新密钥替换；留空并保存可关闭";
-    else keyInput.placeholder = "输入 OpenAI API Key";
+    keyInput.placeholder = enabled ? label.savedKey : "OpenAI API key";
     error.textContent = "";
     translationDialog.showModal();
   });
@@ -299,7 +378,7 @@ if (desktop) {
       await refreshTranslationStatus();
       translationDialog.close();
     } catch {
-      error.textContent = "无法保存设置，请检查密钥和模型名称。";
+      error.textContent = label.saveError;
     } finally {
       save.disabled = false;
     }

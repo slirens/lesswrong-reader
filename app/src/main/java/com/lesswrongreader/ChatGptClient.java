@@ -497,14 +497,9 @@ public final class ChatGptClient {
     }
 
     static String targetLanguage(String language) throws RequestException {
-        return switch (language) {
-            case "", "zh-CN" -> "简体中文";
-            case "zh-TW" -> "繁體中文（台灣用語）";
-            case "en" -> "英语";
-            case "ja" -> "日语";
-            case "ko" -> "韩语";
-            default -> throw new RequestException("invalid_request");
-        };
+        ReaderLanguage target = ReaderLanguage.fromCode(language);
+        if (target == null) throw new RequestException("invalid_request");
+        return target.promptName;
     }
 
     private String translateRequest(JSONObject input, String articleContext, String prompt, String selectedModel,

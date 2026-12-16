@@ -7,6 +7,8 @@
   --serif: Georgia, "Times New Roman", "Songti SC", "Noto Serif CJK SC", "Yu Mincho", SimSun, serif;
 }
 body { margin: auto; padding: 0 clamp(20px,5vw,80px); max-width: 1370px; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, sans-serif }
+:lang(zh-TW) { --serif: Georgia, "Times New Roman", "Songti TC", "Noto Serif CJK TC", PMingLiU, serif }
+:lang(ko) { --serif: Georgia, "Times New Roman", "Noto Serif CJK KR", Batang, serif; word-break: keep-all; overflow-wrap: anywhere }
 a { color: var(--green); text-underline-offset: .22em; text-decoration-thickness: 1px }
 a:hover { color: #a94225 }
 :focus-visible { outline: 3px solid #b34120; outline-offset: 5px }
@@ -20,36 +22,39 @@ header { border-bottom: 1px solid var(--ink); padding: 22px 0; font-size: 15px }
 details { position: relative }
 summary { cursor: pointer; line-height: 2.8 }
 nav { position: absolute; top: 100%; right: 0; width: max-content; padding: 8px; background: white; border: 1px solid var(--line); box-shadow: 0 10px 30px #14342215; z-index: 2; border-radius: 8px }
-nav a { display: block; padding: 10px 24px }
+nav { max-height: calc(100vh - 145px); max-height: calc(100dvh - 145px); overflow-y: auto; overscroll-behavior: contain }
+nav a { display: block; padding: 11px 24px }
 nav a[aria-current], nav a:hover { background: #edf1e8 }
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 5%; align-items: center; padding: clamp(50px,6vw,100px) 0 }
 h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: normal; text-wrap: balance }
 h1 { font-size: clamp(54px,6.1vw,87px); letter-spacing: -.06em; line-height: 1.04 }
 em { display: block; color: var(--green) }
-h1:lang(zh), h1:lang(ja) { letter-spacing: -.035em; line-height: 1.22 }
+h1:lang(zh), h1:lang(ja), h1:lang(ko) { letter-spacing: -.035em; line-height: 1.22 }
 h1:lang(ja), h1:lang(id), h1:lang(ru), h1:lang(de), h1:lang(fr) { font-size: clamp(44px,5.4vw,70px) }
-em:lang(zh), em:lang(ja) { font-style: normal }
+em:lang(zh), em:lang(ja), em:lang(ko) { font-style: normal }
 .pitch p { max-width: 47ch; color: #42574c; margin: 28px 0 32px; font-size: clamp(18px,1.5vw,21px) }
 .actions, .more, footer { flex-wrap: wrap }
 .cta { color: white; background: #25503b; padding: 15px 25px; border-radius: 6px }
 .cta:hover { color: white; background: #173625 }
 .demo { padding: clamp(24px,3.5vw,54px); background: #dde7da; border-radius: 10px }
-fieldset { border: none; margin: 0; padding: 0; min-inline-size: 0; position: relative }
+fieldset { border: none; margin: 0; padding: 0; min-inline-size: 0; position: relative; display: grid; grid-template-columns: repeat(3, auto); gap: 0 4px }
 legend { padding: 0; font: 600 .82rem/1.6 system-ui, sans-serif; letter-spacing: .035em; margin-bottom: 16px; color: #3e5747 }
 input { position: absolute; opacity: 0; width: 1px; height: 1px }
-label { cursor: pointer; display: inline-block; padding: .65em 1em; color: #1e4a33; font: 600 14px/1.5 system-ui,sans-serif; border-radius: 4px }
+label { cursor: pointer; display: grid; place-items: center; min-height: 44px; text-align: center; padding: 7px 5px; color: #1e4a33; font: 600 14px/1.4 system-ui,sans-serif; border-radius: 4px }
 input:checked + label { background: #214632; color: white }
 input:focus-visible + label { outline: 3px solid #9e411e; outline-offset: 3px }
 article { margin: 25px 0 6px; position: relative; padding: 36px 34px; min-height: 315px; background: #fffef9; border-radius: 3px 8px 8px 3px; box-shadow: 0 2px 1px #aebaaa, 0 5px #fafaf4, 0 6px #b9c1b1, 0 20px 32px -15px #18341b44; color: #162b22; font: 19px/1.45 var(--serif) }
 article::before { content: ""; position: absolute; top: -4px; right: 8%; background: #bf4a2c; width: 24px; height: 48px; clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%) }
-article h2 { font-size: 1.35em; letter-spacing: -.025em; font-weight: bold }
+article { grid-column: 1 / -1; overflow-wrap: anywhere }
+article h2 { max-width: 88%; font-size: 1.35em; letter-spacing: -.025em; font-weight: bold }
 article p { margin: 1em 0 0 }
-article p:lang(zh) { font-size: .94em; line-height: 1.6 }
-#en:checked ~ article :lang(zh), #zh:checked ~ article :lang(en), #both:checked ~ article h2:lang(zh) { display: none }
-#both:checked ~ article p:lang(zh) { border-left: 2px solid #78a180; padding-left: 13px; color: #316043; margin-top: .45em }
+article p:lang(zh), article p:lang(ja), article p:lang(ko) { font-size: .94em; line-height: 1.6 }
+#original:checked ~ article :not(:lang(en)), #translation:checked ~ article :lang(en), #both:checked ~ article h2:not(:lang(en)) { display: none }
+#both:checked ~ article p:not(:lang(en)) { border-left: 2px solid #78a180; padding-left: 13px; color: #316043; margin-top: .45em }
 #download { border-top: 1px solid var(--ink); padding-top: 40px; scroll-margin-top: 20px }
 #download h2 { font-size: clamp(36px,4vw,52px); line-height: 1.15; letter-spacing: -.04em }
 #download > p { max-width: 85ch; margin: 16px 0 36px; color: #42574c }
+#download > p:first-of-type { margin-bottom: 0 }
 .edition { display: grid; grid-template-columns: 1fr 2.6fr minmax(185px,1fr); align-items: center; gap: 22px; padding: 26px 0; border-top: 1px solid var(--line) }
 .edition h3 { font-size: 26px; line-height: 1.15 }
 .edition p { margin: 0 }
@@ -76,7 +81,7 @@ footer { padding: 25px 0 40px; border-top: 1px solid var(--ink); font-size: 15px
   .pitch p { margin: 22px 0 }
   .actions { gap: 18px; font-size: 16px }
   .demo { padding: 20px 15px 24px }
-  label { padding: 11px }
+  label { padding-inline: 3px }
   article { padding: 26px 19px; font-size: 17px }
   article h2 { max-width: 84% }
   .more { gap: 14px }

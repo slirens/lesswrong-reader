@@ -17,12 +17,81 @@ const articles = new Map();
 const translationCache = new Map();
 const translationJobs = new Map();
 const pendingTranslations = new Map();
-const languages = { "zh-CN": "简体中文", "zh-TW": "繁體中文", en: "English", ja: "日本語", ko: "한국어" };
+const languages = {"zh-CN":"简体中文","zh-TW":"繁體中文","en":"English","ja":"日本語","ko":"한국어","es":"Español","de":"Deutsch","fr":"Français","ru":"Русский","pt":"Português","id":"Bahasa Indonesia"};
+
+function resolveReaderLocale(tag) {
+  const normalized = String(tag || "").toLowerCase().replaceAll("_", "-");
+  const [base] = normalized.split("-");
+  if (base === "zh") return /-hant\b/.test(normalized) ||
+    (!/-hans\b/.test(normalized) && /-(tw|hk|mo)\b/.test(normalized)) ? "zh-TW" : "zh-CN";
+  if (base === "in") return "id";
+  return Object.hasOwn(languages, base) ? base : "en";
+}
+
+const systemLanguage = resolveReaderLocale(host?.systemLanguage?.() || window.navigator?.language || "zh-CN");
+root.lang = systemLanguage;
+// The interface follows the device. A manual translation target never changes the UI.
+const readerStrings = {
+  doubleSaved: ["双击已收藏文章","點兩下已收藏文章","Double-tap saved this post","ダブルタップで記事を保存しました","두 번 탭하여 글을 저장했습니다","Artículo guardado con dos toques","Artikel per Doppeltipp gespeichert","Article enregistré par double appui","Статья сохранена двойным касанием","Artigo salvo com dois toques","Artikel disimpan dengan ketukan ganda"],
+  alreadySaved: ["已在收藏中","已在收藏中","Already saved","保存済みです","이미 저장됨","Ya guardado","Bereits gespeichert","Déjà enregistré","Уже сохранено","Já salvo","Sudah disimpan"],
+  saveFailed: ["收藏失败","收藏失敗","Could not save","保存できませんでした","저장 실패","No se pudo guardar","Speichern fehlgeschlagen","Échec de l’enregistrement","Не удалось сохранить","Falha ao salvar","Gagal menyimpan"],
+  bookmarks: ["收藏","收藏","Bookmarks","ブックマーク","북마크","Marcadores","Lesezeichen","Favoris","Закладки","Favoritos","Markah"],
+  articles: ["文章","文章","Articles","記事","글","Artículos","Artikel","Articles","Статьи","Artigos","Artikel"],
+  passages: ["段落","段落","Passages","抜粋","문단","Pasajes","Textstellen","Extraits","Отрывки","Trechos","Kutipan"],
+  savePost: ["收藏本文","收藏本文","Save post","記事を保存","글 저장","Guardar artículo","Artikel speichern","Enregistrer l’article","Сохранить статью","Salvar artigo","Simpan artikel"],
+  emptyBookmarks: ["暂无收藏","尚無收藏","Nothing saved yet","まだありません","아직 저장한 항목이 없습니다","Nada guardado aún","Noch nichts gespeichert","Aucun favori","Пока пусто","Nada salvo ainda","Belum ada yang disimpan"],
+  author: ["作者回应","作者回覆","Author","著者","작성자","Autor","Autor","Auteur","Автор","Autor","Penulis"],
+  reference: ["正文引用","內文引用","Referenced","引用","인용","Cita","Zitiert","Citation","Цитата","Citação","Kutipan"],
+  reader: ["读者评论","讀者留言","Reader","読者","독자","Lector","Leser","Lecteur","Читатель","Leitor","Pembaca"],
+  expand: ["展开","展開","Show","表示","펼치기","Mostrar","Anzeigen","Afficher","Показать","Mostrar","Tampilkan"],
+  collapse: ["收起","收合","Hide","非表示","접기","Ocultar","Ausblenden","Masquer","Скрыть","Ocultar","Sembunyikan"],
+  empty: ["此页暂无可显示的评论。","目前沒有可顯示的留言。","No comments to show.","コメントはありません。","표시할 댓글이 없습니다.","No hay comentarios.","Keine Kommentare vorhanden.","Aucun commentaire.","Пока нет комментариев.","Nenhum comentário.","Belum ada komentar."],
+  translating: ["正在翻译本段…","正在翻譯這一段…","Translating…","翻訳中…","번역 중…","Traduciendo…","Übersetzung läuft…","Traduction…","Идёт перевод…","Traduzindo…","Menerjemahkan…"],
+  translate: ["翻译","翻譯","Translate","翻訳","번역","Traducir","Übersetzen","Traduire","Перевести","Traduzir","Terjemahkan"],
+  original: ["原文","原文","Original","原文","원문","Original","Original","Original","Оригинал","Original","Teks asli"],
+  compare: ["译文对照","譯文對照","Bilingual","対訳","대역","Bilingüe","Zweisprachig","Bilingue","Два языка","Bilíngue","Dwibahasa"],
+  target: ["目标语言","目標語言","Target language","翻訳先の言語","도착어","Idioma de destino","Zielsprache","Langue cible","Язык перевода","Idioma de destino","Bahasa tujuan"],
+  system: ["跟随系统","跟隨系統","Follow system","システムに合わせる","시스템 설정 따르기","Usar idioma del sistema","Systemsprache","Langue du système","Язык системы","Idioma do sistema","Ikuti sistem"],
+  exit: ["退出阅读模式","退出閱讀模式","Exit reader","閲覧を終了","읽기 모드 종료","Salir del lector","Lesemodus beenden","Quitter la lecture","Выйти из режима чтения","Sair da leitura","Keluar dari mode baca"],
+  toc: ["目录与评论","目錄與留言","Contents & comments","目次とコメント","목차 및 댓글","Índice y comentarios","Inhalt und Kommentare","Plan et commentaires","Разделы и комментарии","Índice e comentários","Daftar isi dan komentar"],
+  contents: ["目录","目錄","Contents","目次","목차","Índice","Inhalt","Sommaire","Разделы","Índice","Daftar isi"],
+  start: ["文章开头","文章開頭","Start of article","記事の冒頭","글 처음","Inicio del artículo","Artikelanfang","Début de l’article","Начало статьи","Início do artigo","Awal artikel"],
+  comments: ["评论","留言","Comments","コメント","댓글","Comentarios","Kommentare","Commentaires","Комментарии","Comentários","Komentar"],
+  options: ["阅读方式","閱讀方式","Reading options","表示方法","읽기 옵션","Opciones de lectura","Leseoptionen","Options de lecture","Режим чтения","Opções de leitura","Opsi baca"],
+  tools: ["站点与工具","網站與工具","Site and tools","サイトとツール","사이트 및 도구","Sitio y herramientas","Website und Werkzeuge","Site et outils","Сайт и инструменты","Site e ferramentas","Situs dan alat"],
+  close: ["关闭","關閉","Close","閉じる","닫기","Cerrar","Schließen","Fermer","Закрыть","Fechar","Tutup"],
+  back: ["返回","返回","Back","戻る","뒤로","Volver","Zurück","Retour","Назад","Voltar","Kembali"],
+  address: ["网页地址","網頁網址","Web address","ウェブアドレス","웹 주소","Dirección web","Webadresse","Adresse web","Адрес страницы","Endereço","Alamat web"],
+  explain: ["解释","解釋","Explain","解説","설명","Explicar","Erklären","Expliquer","Объяснить","Explicar","Jelaskan"],
+  save: ["收藏","收藏","Save","保存","저장","Guardar","Speichern","Enregistrer","Сохранить","Salvar","Simpan"],
+  unsave: ["取消收藏","取消收藏","Unsave","保存を解除","저장 취소","Quitar","Entfernen","Retirer","Убрать","Remover","Hapus"],
+  paragraph: ["整段","整段","Whole paragraph","段落全体","전체 문단","Párrafo completo","Ganzer Absatz","Paragraphe entier","Весь абзац","Parágrafo inteiro","Seluruh paragraf"],
+  copy: ["复制","複製","Copy","コピー","복사","Copiar","Kopieren","Copier","Копировать","Copiar","Salin"],
+  share: ["分享","分享","Share","共有","공유","Compartir","Teilen","Partager","Поделиться","Compartilhar","Bagikan"],
+  copied: ["已复制","已複製","Copied","コピーしました","복사됨","Copiado","Kopiert","Copié","Скопировано","Copiado","Disalin"],
+  saved: ["已收藏","已收藏","Saved","保存しました","저장됨","Guardado","Gespeichert","Enregistré","Сохранено","Salvo","Disimpan"],
+  unsaved: ["已移除","已移除","Removed","削除しました","삭제됨","Eliminado","Entfernt","Retiré","Удалено","Removido","Dihapus"],
+  working: ["处理中…","處理中…","Working…","処理中…","처리 중…","Procesando…","In Bearbeitung…","En cours…","Обработка…","Processando…","Memproses…"],
+  selection: ["选中文字","選取文字","Selection","選択範囲","선택 영역","Selección","Auswahl","Sélection","Выделенный текст","Seleção","Pilihan"],
+  connect: ["连接翻译服务","連接翻譯服務","Connect a translation service","翻訳サービスに接続","번역 서비스 연결","Conecta un servicio","Übersetzungsdienst verbinden","Connecter un service","Подключить сервис перевода","Conectar serviço de tradução","Hubungkan layanan terjemahan"],
+  bookmarkHint: ["双击正文即可收藏文章","輕點內文兩下即可收藏文章","Double-tap the text to save this post","本文をダブルタップして保存","본문을 두 번 탭하여 저장","Toca dos veces para guardar el artículo","Zum Speichern zweimal auf den Text tippen","Touchez deux fois le texte pour enregistrer l’article","Дважды коснитесь текста, чтобы сохранить статью","Toque duas vezes no texto para salvar o artigo","Ketuk teks dua kali untuk menyimpan artikel"],
+  sample: ["示例文章","範例文章","Sample essay","サンプル記事","예시 글","Texto de ejemplo","Beispielartikel","Exemple d’article","Пример статьи","Artigo de exemplo","Contoh artikel"],
+  translated: ["译文","譯文","Translation","訳文","번역문","Traducción","Übersetzung","Traduction","Перевод","Tradução","Terjemahan"],
+  end: ["正文已读完","內文已讀完","End of article","記事の終わり","본문 끝","Fin del artículo","Ende des Artikels","Fin de l’article","Конец статьи","Fim do artigo","Akhir artikel"],
+  retry: ["重试","重試","Retry","再試行","다시 시도","Reintentar","Erneut versuchen","Réessayer","Повторить","Tentar novamente","Coba lagi"],
+  undo: ["撤销","復原","Undo","元に戻す","실행 취소","Deshacer","Rückgängig","Annuler","Отменить","Desfazer","Urungkan"],
+};
+const localeIndex = Object.keys(languages).indexOf(systemLanguage);
+function ui(key) { return readerStrings[key][localeIndex]; }
+
 const reasoningEfforts = { default: "模型默认", none: "关闭推理", minimal: "极低", low: "低 · 快速",
   medium: "中 · 均衡", high: "高", xhigh: "很高", max: "最高" };
-const defaults = { theme: "system", size: "medium", leading: "comfortable", auto: false, language: "zh-CN", model: "", efforts: {} };
+const defaults = { theme: "system", size: "medium", leading: "comfortable", auto: false, language: "system", model: "", efforts: {} };
 const savedPreferences = readLocal("preferences", {});
 const preferences = { ...defaults, ...savedPreferences };
+// Earlier builds wrote zh-CN on every settings change, even without a language choice.
+if ((!savedPreferences.languageChosen && preferences.language === "zh-CN") ||
+    !Object.hasOwn(languages, preferences.language)) preferences.language = "system";
 if (!savedPreferences.theme && savedPreferences.dark === true) preferences.theme = "dark";
 const systemTheme = window.matchMedia?.("(prefers-color-scheme: dark)");
 let androidSystemDark;
@@ -30,7 +99,13 @@ const loadedBookmarks = readLocal("readerBookmarks", []);
 let bookmarks = Array.isArray(loadedBookmarks) ? loadedBookmarks : [];
 const loadedArticleBookmarks = readLocal("readerArticleBookmarks", []);
 let articleBookmarks = Array.isArray(loadedArticleBookmarks) ? loadedArticleBookmarks.filter(item => item?.url) : [];
-const articleBookmarkTip = "双击正文即可收藏文章";
+const shownBookmarkTips = new Set();
+function firstBookmarkTip(key) {
+  if (shownBookmarkTips.has(key) || readLocal(key, false)) return false;
+  shownBookmarkTips.add(key);
+  writeLocal(key, true);
+  return true;
+}
 let bookmarkCardTimer;
 let bookmarkMarkTimer;
 let bookmarkFeedback = null;
@@ -91,7 +166,9 @@ let authorizeAfterLoad = false;
 let referenceHistory = [];
 let expandedComments = new Set();
 let continued = null;
-let press;
+const selectionActions = document.querySelector("#selection-actions");
+let deferredArticle = null;
+let selectionFrame = null;
 let titleInput = "";
 let banner = "";
 
@@ -151,7 +228,7 @@ window.ReaderNative = {
     else tell("inline-reading", { url: address, format: readingMode });
   },
   selectWebsiteLanguage(language) {
-    if (Object.hasOwn(languages, language) && language !== preferences.language) changePreference("language", language);
+    if ((language === "system" || Object.hasOwn(languages, language)) && language !== preferences.language) changePreference("language", language);
   },
   accountState: updateAccount,
   applySuggestedModel(id) { if (typeof id === "string" && id.length <= 128) changePreference("model", id); },
@@ -307,7 +384,7 @@ function updateAccount(state) {
   if (changed && connected) refreshModels().catch(() => {});
   if (changed) {
     tell("translation-profile", translationProfile());
-    if (readingAnchor) draw(readingAnchor);
+    if (readingAnchor && !deferWhileSelecting()) draw(readingAnchor);
     if (layer?.name === "usage") openUsage();
   }
   if (["tools", "translation-settings"].includes(layer?.name)) renderLayer();
@@ -429,7 +506,8 @@ function translationProfile() {
   const saved = settings.efforts?.[knownModel] ?? settings.efforts?.[model] ?? legacy;
   const effort = saved === "default" || details?.reasoningEfforts?.includes(saved)
     || (!account.revision && Object.hasOwn(reasoningEfforts, saved)) ? saved : "";
-  return { language: Object.hasOwn(languages, preferences.language) ? preferences.language : "zh-CN", model,
+  const followSystem = preferences.language === "system";
+  return { language: followSystem ? systemLanguage : preferences.language, followSystem, model,
     actualModel: knownModel || "", effort, ...connectionPayload() };
 }
 
@@ -510,16 +588,25 @@ systemTheme?.addEventListener?.("change", () => {
   if (preferences.theme === "system") applyPreferences();
 });
 
+// A live collection stays valid when a streaming translation replaces a row.
+const readingRows = scroller.getElementsByClassName?.("reader-anchor");
 function currentAnchor() {
   if (selectedSection?.article === active && selectedSection.id === "comments" &&
       Math.abs(scroller.scrollTop - selectedSection.scroll) < 1) {
     return { id: "comments", y: 0, ratio: scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight) };
   }
   if (scroller.scrollTop < 1) return { id: "", y: 0, ratio: 0 };
-  const rows = [...scroller.querySelectorAll("[data-anchor]")];
+  const rows = readingRows || scroller.querySelectorAll("[data-anchor]");
   if (!rows.length) return { id: "", y: 0, ratio: 0 };
   const top = scroller.getBoundingClientRect().top;
-  const visible = rows.find(e => e.getBoundingClientRect().bottom > top + 3) ?? rows[rows.length - 1];
+  // Paragraph pairs and comment rows are stacked in document order, including in two-column mode.
+  let low = 0, high = rows.length - 1;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (rows[mid].getBoundingClientRect().bottom <= top + 3) low = mid + 1;
+    else high = mid;
+  }
+  const visible = rows[low];
   const bounds = visible.getBoundingClientRect();
   return {
     id: visible.dataset.anchor,
@@ -580,7 +667,7 @@ function queueResize() {
   resizeFrame = requestAnimationFrame(() => {
     resizeFrame = undefined;
     if (tab === "reading") {
-      draw(saved);
+      if (!deferWhileSelecting()) draw(saved);
       markPosition();
     } else if (tab === "home") {
       renderRail();
@@ -627,7 +714,7 @@ function sectionLabel(heading) {
 function readingProgress() {
   const anchor = keepAnchor;
   const comments = anchor?.id === "comments" || anchor?.id?.startsWith("comment-");
-  if (comments) return { percent: 100, label: "评论", current: "comments", showPercent: false };
+  if (comments) return { percent: 100, label: ui("comments"), current: "comments", showPercent: false };
   const start = scroller.getBoundingClientRect().top;
   const bodyBoundary = document.getElementById("reader-body-end") || document.getElementById("ra-comments");
   const bodyEnd = bodyBoundary ? bodyBoundary.getBoundingClientRect().top - start + scroller.scrollTop : Infinity;
@@ -635,7 +722,7 @@ function readingProgress() {
   const end = Math.min(bodyEnd, lastScroll);
   const percent = end > 0 ? Math.max(0, Math.min(100, Math.floor(100 * scroller.scrollTop / end))) : 0;
   const showPercent = scroller.scrollTop >= 1;
-  const label = hasDiscussion() ? "目录与评论" : "文章目录";
+  const label = hasDiscussion() ? ui("toc") : ui("contents");
   return { percent, label, showPercent, current: headingAt()?.id || "" };
 }
 
@@ -648,12 +735,15 @@ function updateReadingProgress() {
   const control = topbar.querySelector(".reading-progress-button");
   if (!control || !active) return;
   const { percent, label, showPercent, current } = readingProgress();
+  const signature = [percent, label, showPercent].join("/");
+  if (control.dataset.progressState === signature) return;
+  control.dataset.progressState = signature;
   control.dataset.discussion = String(current === "comments");
-  control.setAttribute("aria-label", `${label === "目录与评论" ? "文章目录与评论" : label === "评论" ? "文章评论" : label}，正文已读 ${percent}%`);
+  control.setAttribute("aria-label", `${label} · ${percent}%`);
   const full = control.querySelector(".reading-progress-label");
   full.textContent = label;
   const compact = control.querySelector(".reading-progress-short");
-  compact.textContent = current === "comments" ? "评论" : "目录";
+  compact.textContent = current === "comments" ? ui("comments") : ui("contents");
   const value = control.querySelector(".reading-progress-percent");
   value.hidden = !showPercent;
   value.textContent = `${percent}%`;
@@ -662,21 +752,21 @@ function updateReadingProgress() {
 
 function readingProgressMarkup() {
   if (tab !== "reading" || !active || active.imageOnly) return "";
-  const label = hasDiscussion() ? "目录与评论" : "文章目录";
-  const accessibleName = hasDiscussion() ? "文章目录与评论" : "文章目录";
+  const label = hasDiscussion() ? ui("toc") : ui("contents");
+  const accessibleName = label;
   return `<button type="button" id="toc-button" class="reading-progress-button" data-action="directory"
-      aria-label="${accessibleName}，正文已读 0%" aria-expanded="${layer?.name === "directory"}" aria-controls="toc-panel">
-      <span class="reading-progress-label">${label}</span><span class="reading-progress-short">目录</span>
+      aria-label="${accessibleName} · 0%" aria-expanded="${layer?.name === "directory"}" aria-controls="toc-panel">
+      <span class="reading-progress-label">${label}</span><span class="reading-progress-short">${ui("contents")}</span>
       <span class="reading-progress-percent" hidden></span>${readerIcon("down")}
       <progress class="reading-progress-track" max="100" value="0" aria-hidden="true"></progress>
     </button>`;
 }
 
 function translationToolbarMarkup() {
-  const primaryLabel = connected ? "翻译" : "翻译，需先连接翻译服务";
-  return `<div class="translation-control${connected ? " is-connected" : ""}" role="group" aria-label="翻译">
-    ${button("translate-primary", "翻译", { name: primaryLabel, style: "translation-primary" })}
-    <button type="button" class="translation-dropdown" data-action="translation-menu" aria-label="翻译和阅读方式"
+  const primaryLabel = connected ? ui("translate") : ui("connect");
+  return `<div class="translation-control${connected ? " is-connected" : ""}" role="group" aria-label="${ui("translate")}">
+    ${button("translate-primary", ui("translate"), { name: primaryLabel, style: "translation-primary" })}
+    <button type="button" class="translation-dropdown" data-action="translation-menu" aria-label="${ui("options")}"
       aria-expanded="${layer?.name === "translation-menu" || layer?.name === "translation-languages"}"
       aria-controls="reader-translation-menu">${readerIcon("down")}</button></div>`;
 }
@@ -685,7 +775,7 @@ function syncTranslationControl() {
   const control = topbar.querySelector(".translation-control");
   if (!control) return;
   control.classList.toggle("is-connected", connected);
-  control.querySelector(".translation-primary")?.setAttribute("aria-label", connected ? "翻译" : "翻译，需先连接翻译服务");
+  control.querySelector(".translation-primary")?.setAttribute("aria-label", connected ? ui("translate") : ui("connect"));
   control.querySelector(".translation-dropdown")?.setAttribute("aria-expanded",
     String(layer?.name === "translation-menu" || layer?.name === "translation-languages"));
 }
@@ -699,7 +789,7 @@ function renderBar() {
       expanded: innerWidth > 760 ? !homeToolsCollapsed : layer?.name === "tools"
     });
     topbar.innerHTML = `${tools}<span class="brand">LessWrong 阅读器</span>
-      <form class="address" id="address"><input type="text" inputmode="url" aria-label="网页地址" autocomplete="url"
+      <form class="address" id="address"><input type="text" inputmode="url" aria-label="${ui("address")}" autocomplete="url"
          placeholder="lesswrong.com" value="${html(titleInput)}"><button type="submit">打开</button></form>`;
     return;
   }
@@ -712,19 +802,19 @@ function renderBar() {
       <div class="address-field">
         <span class="address-display" aria-hidden="true"><b>${html(target?.host || address)}</b>
           <span class="address-path">${html(target ? target.pathname + target.search + target.hash : "")}</span></span>
-        <input aria-label="网页地址" type="url" inputmode="url" autocomplete="off" enterkeyhint="go"
+        <input aria-label="${ui("address")}" type="url" inputmode="url" autocomplete="off" enterkeyhint="go"
           spellcheck="false" value="${html(address)}">
       </div>
-      <button type="button" class="address-cancel" data-action="cancel-address-edit" aria-label="取消编辑地址">${readerIcon("close")}</button>
+      <button type="button" class="address-cancel" data-action="cancel-address-edit" aria-label="${ui("back")}">${readerIcon("close")}</button>
     </form>`;
-  const exit = button(local ? "back" : "exit-reading", local ? "返回" : "退出阅读模式",
+  const exit = button(local ? "back" : "exit-reading", local ? ui("back") : ui("exit"),
     { style: "button reading-exit" });
   if (!local && bottom) {
     bottom.hidden = false;
     bottom.innerHTML = exit;
   }
   topbar.innerHTML = `<div class="reader-toolbar compact-toolbar${local ? "" : " has-bottom-exit"}">
-    <button type="button" class="icon drawer-grip" data-action="tools" aria-label="打开站点导航与 Reader 工具"
+    <button type="button" class="icon drawer-grip" data-action="tools" aria-label="${ui("tools")}"
       aria-expanded="${nativeNavigationOpen || layer?.name === "tools"}"><span>${readerIcon("panel")}</span></button>
     <div class="toolbar-location">${readingProgressMarkup()}${location}</div>
     ${tab === "reading" && active && !active.imageOnly ? translationToolbarMarkup() : ""}
@@ -800,8 +890,8 @@ function tocMarkup() {
     return row(heading.id, sectionLabel(heading), child);
   }).join("");
   const count = Math.max(active.commentsTotal || 0, active.comments?.length || 0);
-  return `<div class="directory-sections">${row("", "文章开头")}${sections}</div>${hasDiscussion()
-    ? `<div class="directory-comments">${row("comments", count ? `评论（${count}）` : "评论")}</div>` : ""}`;
+  return `<div class="directory-sections">${row("", ui("start"))}${sections}</div>${hasDiscussion()
+    ? `<div class="directory-comments">${row("comments", count ? ui("comments") + (systemLanguage.startsWith("zh") ? `（${count}）` : ` (${count})`) : ui("comments"))}</div>` : ""}`;
 }
 
 function updateToc() {
@@ -832,7 +922,7 @@ function toolsMarkup() {
 }
 
 function modeLabel(type, language = translationProfile().language) {
-  return { original: "原文", chinese: language === "zh-CN" ? "中文" : languages[language] || "译文", compare: "对照" }[type] || "原文";
+  return { original: ui("original"), chinese: languages[language] || ui("translated"), compare: ui("compare") }[type] || ui("original");
 }
 
 function translatedReferences(block, prefix = "block:" + block.id) {
@@ -889,7 +979,7 @@ function blockContent(block, chinese) {
   if (!chinese || !translatable(block)) return original;
   if (state === "failed") return original + button("translate-one", "翻译中断 · 重试本段", { value: block.id, style: "button caution" });
   if (state !== "working") return original;
-  const hint = '<small class="translation-hint" data-current-translation>正在翻译本段…</small>';
+  const hint = `<small class="translation-hint" data-current-translation>${ui("translating")}</small>`;
   const preview = paragraphPreviewMarkup("block:" + block.id);
   if (["paragraph", "quote"].includes(block.kind) && !/<(?:img|math)\b/i.test(original)) {
     return `<div class="translation-pending">${preview}<div class="pending-source">${original}${hint}</div></div>`;
@@ -901,7 +991,7 @@ function blockMarkup(block) {
   const shared = block.skipTranslation || ["formula", "figure", "code", "table"].includes(block.kind);
   const cells = mode === "compare" && !shared ? [false, true] : [mode !== "original"];
   const saved = bookmarks.some(bookmark => bookmark.url === active.url && bookmark.id === block.id);
-  return `<section class="pair${shared ? " shared-block" : ""}${saved ? " bookmark-mark" : ""}" data-kind="${html(block.kind)}"
+  return `<section class="pair reader-anchor${shared ? " shared-block" : ""}${saved ? " bookmark-mark" : ""}" data-kind="${html(block.kind)}"
     data-anchor="${html(block.id)}" id="ra-${html(block.id)}">
     ${cells.map(chinese => {
       const translated = chinese && displayedTranslation(block);
@@ -1052,18 +1142,19 @@ function commentMarkup(comment) {
   const replies = tree.nodes.get(comment.id)?.replies || [];
   const open = expandedComments.has(comment.id);
   const hidden = comment.collapsed === true && !open;
-  const toggle = comment.collapsed === true ? (open ? "收起评论" : "展开评论")
-    : (open ? "收起" : "展开") + " " + replies.length + " 条回复";
+  const toggle = systemLanguage === "zh-CN"
+    ? (comment.collapsed === true ? (open ? "收起评论" : "展开评论") : (open ? "收起" : "展开") + " " + replies.length + " 条回复")
+    : ui(open ? "collapse" : "expand") + (comment.collapsed === true ? "" : " (" + replies.length + ")");
   const referenced = comment.referenced || tree.referenced.has(comment.id);
   const byAuthor = active.author && comment.author && active.author.trim() === comment.author.trim();
   const type = referenced ? "reference" : byAuthor ? "author" : "reader";
-  const typeLabel = referenced ? "正文引用" : byAuthor ? "作者回应" : "读者评论";
+  const typeLabel = ui(type);
   const parent = tree.nodes.get(comment.id)?.parent?.comment;
   const parentExcerpt = parent && comment.depth > 3
     ? `<a class="comment-parent" href="#comment-${html(parent.id)}">${html(parent.author || "上一条回复")} · ${html((parent.text || "").slice(0, 72))}</a>`
     : "";
   const timestamp = comment.postedAt ? `<time datetime="${html(comment.postedAt)}">${html(comment.postedAt.slice(0, 10))}</time>` : "";
-  return `<article class="comment" data-depth="${Math.min(comment.depth || 0, 3)}" id="ra-comment-${html(comment.id)}" data-anchor="comment-${html(comment.id)}">
+  return `<article class="comment reader-anchor" data-depth="${Math.min(comment.depth || 0, 3)}" id="ra-comment-${html(comment.id)}" data-anchor="comment-${html(comment.id)}">
     <div class="comment-head"><b>${html(comment.author || "匿名读者")} ${comment.score === undefined ? "" : `<span class="score">▲ ${html(comment.score)}</span>`}</b>${timestamp}
     <span class="comment-type" data-comment-type="${type}">${typeLabel}</span>
     ${state === "failed" ? button("translate-comment", "重试本条", { value: comment.id, style: "button quiet" }) : ""}</div>
@@ -1081,9 +1172,9 @@ function translatedCommentMedia(comment) {
 }
 
 function renderComments() {
-  const progress = active.commentsError ? button("retry-comments","重新加载后续回复")
-    : active.commentsPending ? '<p class="muted" role="status">正在加载后续回复…</p>'
-    : active.comments.length ? "" : '<p class="muted">此页暂无可显示的评论。</p>';
+  const progress = active.commentsError ? button("retry-comments",ui("retry"))
+    : active.commentsPending ? `<p class="muted" role="status">${ui("working")}</p>`
+    : active.comments.length ? "" : `<p class="muted">${ui("empty")}</p>`;
   const markup = [];
   function append(nodes) {
     for (const { comment, replies } of nodes) {
@@ -1093,8 +1184,8 @@ function renderComments() {
   }
   append(commentTree(active).roots);
   const count = active.commentsTotal > active.comments.length ? active.comments.length + " / " + active.commentsTotal : active.comments.length;
-  return `<section class="comment-list"><h2 data-anchor="comments" id="ra-comments">评论 · ${count}</h2>
-    <p class="comments-status">正文已读完</p>${markup.join("")}${progress}</section>`;
+  return `<section class="comment-list"><h2 class="reader-anchor" data-anchor="comments" id="ra-comments">${ui("comments")} · ${count}</h2>
+    <p class="comments-status">${ui("end")}</p>${markup.join("")}${progress}</section>`;
 }
 
 function articleSeries() {
@@ -1109,7 +1200,7 @@ function articleSeries() {
 function renderArticle() {
   const pair = mode === "compare" && sideBySide();
   const compare = mode === "compare";
-  const secondaryTitle = isPdfAddress(active.url) ? "译文" : displayedTitle() || "待翻译标题";
+  const secondaryTitle = isPdfAddress(active.url) ? ui("translated") : displayedTitle() || ui("working");
   const metadata = [active.author, active.detail].filter(Boolean);
   const byline = metadata.length
     ? `<p class="document-meta">${metadata.map(item => `<span>${html(item)}</span>`).join("")}</p>` : "";
@@ -1131,6 +1222,8 @@ function renderArticle() {
 }
 
 function draw(anchor = null) {
+  deferredArticle = null;
+  selectionActions.hidden = true;
   renderBar();
   renderRail();
   renderReadingFeedback();
@@ -1157,7 +1250,7 @@ function draw(anchor = null) {
 }
 
 function drawReading() {
-  if (active && tab === "reading") draw(currentAnchor());
+  if (active && tab === "reading" && !deferWhileSelecting()) draw(currentAnchor());
 }
 
 function observeParagraphs() {
@@ -1175,7 +1268,7 @@ function observeParagraphs() {
 }
 
 function updateTranslationView(article, blocks, comment = false) {
-  if (!blocks.length || active !== article || tab !== "reading") return;
+  if (!blocks.length || active !== article || tab !== "reading" || deferWhileSelecting()) return;
   const anchor = currentAnchor();
   for (const block of blocks) {
     const id = "ra-" + (comment ? "comment-" : "") + block.id;
@@ -1195,7 +1288,7 @@ function updateTranslationView(article, blocks, comment = false) {
 }
 
 function updateTranslatedTitle(article, title) {
-  if (active !== article || tab !== "reading") return;
+  if (active !== article || tab !== "reading" || deferWhileSelecting()) return;
   const anchor = currentAnchor();
   if (mode === "chinese") {
     const heading = scroller.querySelector(".document-title");
@@ -1332,10 +1425,6 @@ async function openArticle(input, { restore = false, remember = false, force = f
   else if (locate?.id) jump({ id: locate.id, y: 22 }, true);
   if (hash) followFragment(hash);
   markPosition();
-  if (canBookmarkArticle() && !readLocal("articleBookmarkTipSeen", false)) {
-    writeLocal("articleBookmarkTipSeen", true);
-    announce(articleBookmarkTip);
-  }
   if (article.imageOnly) {
     const page = Number(saved?.imagePage) || 1;
     await openPdfImage(Math.max(1, Math.min(page, article.pageCount)));
@@ -1354,6 +1443,10 @@ async function openArticle(input, { restore = false, remember = false, force = f
 }
 
 function goBack() {
+  if (!layer && readingRange()) {
+    clearReadingSelection();
+    return;
+  }
   if (layer) {
     if (layer.name === "translation-languages") {
       showLayer("translation-menu", { opener: layer.opener });
@@ -1797,6 +1890,7 @@ function paragraphPreviewMarkup(key) {
 }
 
 function showParagraphPreview(block, comment, text) {
+  if (deferWhileSelecting()) return;
   const row = document.getElementById("ra-" + (comment ? "comment-" : "") + block.id);
   const output = row?.querySelector(".translation-preview");
   if (output) {
@@ -2055,7 +2149,7 @@ function translateArticle(next, direct = false) {
         if (stillViewing()) {
           updateTranslationView(article, blocks);
           updateTranslationView(article, comments, true);
-          if (group.some(item => item.kind === "series")) {
+          if (group.some(item => item.kind === "series") && !deferWhileSelecting()) {
             const series = scroller.querySelector(".article-series");
             if (series) series.outerHTML = articleSeries();
           }
@@ -2202,6 +2296,7 @@ function showAuthIssue(code, retry, returnPanel = null) {
 }
 
 function showLayer(name, extra = {}) {
+  if (!selectionActions.hidden) clearReadingSelection();
   layer = { name, ...extra };
   syncTranslationControl();
   document.getElementById("toc-button")?.setAttribute("aria-expanded", String(name === "directory"));
@@ -2284,7 +2379,7 @@ function modal(title, message, actions) {
 
 function toolDrawer(title, body) {
   return `<div class="scrim" data-overlay><section class="drawer" data-side="left" role="dialog" aria-modal="true" aria-label="${html(title)}">
-    <div class="drawer-header"><h2>${html(title)}</h2>${icon("close-layer", "×", "关闭")}</div>${body}</section></div>`;
+    <div class="drawer-header"><h2>${html(title)}</h2>${icon("close-layer", "×", ui("close"))}</div>${body}</section></div>`;
 }
 
 function translationEffortRows(profile, model) {
@@ -2478,7 +2573,6 @@ function resumeBookmarkNotice() {
 
 function showBookmarkCard(message, { undo, retry, delay = 0 } = {}) {
   clearBookmarkNotice();
-  if (toast.textContent === articleBookmarkTip) toast.hidden = true;
   const reduced = bookmarkReducedMotion();
   const timeout = Math.max(5000, host?.bookmarkFeedbackTimeout?.() || 0);
   bookmarkFeedback = { undo, retry, deadline: 0, remaining: timeout + (reduced ? 0 : delay + 180) };
@@ -2488,8 +2582,8 @@ function showBookmarkCard(message, { undo, retry, delay = 0 } = {}) {
   bookmarkCard.innerHTML = `<div class="bookmark-preview">
     <span class="bookmark-preview-mark">${readerIcon("bookmark", 22)}</span>
     <span class="bookmark-preview-copy">${html(message)}</span>
-    ${undo ? button("undo-article-bookmark", "撤销", { value: undo.operationId, style: "bookmark-undo" }) : ""}
-    ${retry ? button("retry-article-bookmark", "重试", { style: "bookmark-undo" }) : ""}
+    ${undo ? button("undo-article-bookmark", ui("undo"), { value: undo.operationId, style: "bookmark-undo" }) : ""}
+    ${retry ? button("retry-article-bookmark", ui("retry"), { style: "bookmark-undo" }) : ""}
   </div>`;
   bookmarkCard.hidden = false;
   articleBookmarkStatus.textContent = message;
@@ -2551,6 +2645,8 @@ function saveCurrentArticleBookmark(point) {
 }
 
 function showExistingArticleBookmark(existing, point) {
+  const message = point && firstBookmarkTip("bookmarkDoubleTapSeen")
+    ? ui("alreadySaved") + " · " + ui("bookmarkHint") : ui("alreadySaved");
   if (point) {
     showBookmarkMark(point);
     settleBookmarkMark(40, false);
@@ -2559,10 +2655,10 @@ function showExistingArticleBookmark(existing, point) {
   const remaining = bookmarkFeedback?.deadline
     ? Math.max(0, bookmarkFeedback.deadline - Date.now()) : bookmarkFeedback?.remaining;
   if (undo && undo.operationId === existing.operationId && remaining > 0 && bookmarkCard.dataset.closing !== "true") {
-    bookmarkCard.querySelector(".bookmark-preview-copy")?.replaceChildren("已在收藏中");
-    articleBookmarkStatus.textContent = "已在收藏中";
+    bookmarkCard.querySelector(".bookmark-preview-copy")?.replaceChildren(message);
+    articleBookmarkStatus.textContent = message;
   } else {
-    showBookmarkCard("已在收藏中");
+    showBookmarkCard(message);
   }
 }
 
@@ -2574,7 +2670,7 @@ function finishArticleBookmark(draft, article, point, started) {
   }
   if (result === "failed") {
     hideBookmarkMark();
-    showBookmarkCard("收藏失败", { retry: article });
+    showBookmarkCard(ui("saveFailed"), { retry: article });
     return;
   }
   if (layer?.name === "bookmarks") {
@@ -2587,7 +2683,8 @@ function finishArticleBookmark(draft, article, point, started) {
     settleBookmarkMark(motionDelay, true);
     tell("bookmark-haptic");
   }
-  showBookmarkCard("已收藏文章", { undo: record, delay: point ? motionDelay + 140 : 0 });
+  const message = point && firstBookmarkTip("bookmarkDoubleTapSeen") ? ui("doubleSaved") : ui("saved");
+  showBookmarkCard(message, { undo: record, delay: point ? motionDelay + 140 : 0 });
 }
 
 function removeArticleBookmark(record) {
@@ -2610,27 +2707,29 @@ function undoArticleBookmark(operation) {
   if (!removeArticleBookmark(record)) return;
   if (bookmarkCard.contains?.(document.activeElement)) scroller.focus?.({ preventScroll: true });
   hideBookmarkMark();
-  showBookmarkCard("已撤销收藏");
+  showBookmarkCard(systemLanguage === "zh-CN" ? "已撤销收藏" : ui("unsaved"));
 }
 
 function bookmarkMarkup() {
   const save = canBookmarkArticle() && !currentArticleBookmark()
-    ? button("bookmark-article", "收藏本文", { style: "button" }) : "";
+    ? button("bookmark-article", ui("savePost"), { style: "button" }) : "";
   const articles = articleBookmarks.map(record => {
     const value = encodeURIComponent(record.url);
     return `<li class="article-bookmark-row">
       ${button("open-article-bookmark", record.title, { value, style: "rail-button record" })}
-      ${button("remove-article-bookmark", "移除", { value, style: "button quiet", name: "移除收藏 · " + record.title })}
+      ${button("remove-article-bookmark", ui("unsave"), { value, style: "button quiet", name: ui("unsave") + " · " + record.title })}
     </li>`;
   }).join("");
   const passages = bookmarks.map(record => `<li><button type="button" class="rail-button record"
     data-action="open-bookmark" data-value="${html(encodeURIComponent(bookmarkKey(record)))}"><b>${html(record.title)}</b>
     <small>${html(record.text)}</small></button></li>`).join("");
-  return `<div class="bookmark-groups"><section aria-labelledby="article-bookmarks-title">
-    <div class="bookmark-section-header"><h3 id="article-bookmarks-title">文章</h3>${save}</div>
-    ${articles ? `<ul class="tool-records">${articles}</ul>` : '<p class="muted">双击文章即可收藏。</p>'}
-    </section><section aria-labelledby="passage-bookmarks-title"><h3 id="passage-bookmarks-title">段落</h3>
-    ${passages ? `<ul class="tool-records">${passages}</ul>` : '<p class="muted">长按正文段落即可收藏。</p>'}
+  const hint = layer?.gestureHint ? `<div class="bookmark-hint" role="status">${readerIcon("bookmark", 18)}<span>${ui("bookmarkHint")}</span></div>` : "";
+  const empty = `<p class="muted">${ui("emptyBookmarks")}</p>`;
+  return `${hint}<div class="bookmark-groups"><section aria-labelledby="article-bookmarks-title">
+    <div class="bookmark-section-header"><h3 id="article-bookmarks-title">${ui("articles")}</h3>${save}</div>
+    ${articles ? `<ul class="tool-records">${articles}</ul>` : empty}
+    </section><section aria-labelledby="passage-bookmarks-title"><h3 id="passage-bookmarks-title">${ui("passages")}</h3>
+    ${passages ? `<ul class="tool-records">${passages}</ul>` : empty}
     </section></div>`;
 }
 
@@ -2645,7 +2744,7 @@ function toggleBookmark(blockId) {
   writeLocal("readerBookmarks", bookmarks);
   dismissLayer();
   drawReading();
-  announce(saved ? "已取消收藏" : "已收藏段落");
+  announce(ui(saved ? "unsaved" : "saved"));
 }
 
 function usageMarkup() {
@@ -2751,7 +2850,7 @@ function renderLayer() {
   } else if (type === "history") {
     floating.innerHTML = toolDrawer("阅读记录", readingHistoryMarkup());
   } else if (type === "bookmarks") {
-    floating.innerHTML = toolDrawer("收藏", bookmarkMarkup());
+    floating.innerHTML = toolDrawer(ui("bookmarks"), bookmarkMarkup());
   } else if (type === "reading-help") {
     floating.innerHTML = toolDrawer("什么是阅读模式",
       '<p>Reader 从网页提取标题和正文，保留图片、可识别的公式、目录和脚注，让你专注于文章。</p><p>可调整字号和行距，切换原文、译文和对照。退出时记录当前位置，下次可接着读。要查看站点原有功能，可在工具中打开原网页。</p>');
@@ -2795,21 +2894,26 @@ function renderLayer() {
   } else if (type === "directory") {
     const side = innerWidth <= 600 ? "top" : "left";
     floating.innerHTML = `<div class="scrim directory-scrim" data-overlay><nav id="toc-panel" class="drawer directory-drawer"
-      data-side="${side}" aria-label="本文目录">
-      <div class="drawer-header"><h2>本文目录</h2><button type="button" class="icon" data-action="close-toc"
-        aria-label="收起目录">${readerIcon("close")}</button></div>
+      data-side="${side}" aria-label="${ui("contents")}">
+      <div class="drawer-header"><h2>${ui("contents")}</h2><button type="button" class="icon" data-action="close-toc"
+        aria-label="${ui("close")}">${readerIcon("close")}</button></div>
       ${tocMarkup()}</nav></div>`;
     const origin = topbar.querySelector(".reader-toolbar");
     const overlay = floating.querySelector(".directory-scrim");
     if (origin && overlay) overlay.style.top = `${origin.getBoundingClientRect().bottom}px`;
   } else if (type === "context") {
-    const entries = [...(active?.imageOnly ? [] : [["explain", "解释这段"], ["translate-one", "翻译本段"]]), ["bookmark-block",
-        bookmarks.some(bookmark => bookmark.url === active?.url && bookmark.id === layer.id) ? "取消收藏" : "收藏这段"],
-        ["copy-selection", "复制"], ["share-selection", "分享选中内容"]];
-    floating.innerHTML = `<div class="scrim" data-overlay><div class="menu" role="dialog" aria-label="段落操作">
-      ${entries.map(([action, caption]) => button(action, caption, { style: "rail-button", value: layer.id })).join("")}</div></div>`;
+    const title = ui(layer.selection ? "selection" : "paragraph");
+    const saved = bookmarks.some(bookmark => bookmark.url === active?.url && bookmark.id === layer.id);
+    const entries = [["copy-selection", "copy"], ["share-selection", "share"],
+      ...(active?.imageOnly ? [] : [["translate-one", "translate"], ["explain", "explain"]]),
+      ["bookmark-block", saved ? "unsave" : "save"], ["close-layer", "close"]];
+    floating.innerHTML = `<div class="scrim" data-overlay>
+      <div class="menu selection-menu" role="dialog" aria-modal="true" aria-label="${html(title)}">
+      <strong>${html(title)}</strong>
+      ${entries.map(([action, key]) => button(action, ui(key), { style: "rail-button", value: layer.id })).join("")}</div></div>`;
   } else if (type === "explanation") {
-    floating.innerHTML = modal("解释这段", layer.answer, button("close-layer", "返回正文"));
+    floating.innerHTML = modal(ui(layer.title || "explain"), layer.answer, button("close-layer", ui("back")));
+    floating.querySelector(".dialog")?.classList.add("selection-answer");
   } else if (type === "usage") {
     const disabled = !!layer.checkingConnection;
     const actions = connected
@@ -2966,6 +3070,7 @@ async function completeSharedAuthorization(accepted) {
 
 function changePreference(key, value) {
   const anchor = currentAnchor();
+  if (key === "language") preferences.languageChosen = true;
   if (account.connectionId && (key === "model" || key === "efforts")) {
     preferences.connections = { ...preferences.connections,
       [account.connectionId]: { ...activePreferences(), [key]: value } };
@@ -2994,19 +3099,20 @@ function jumpTo(id) {
 
 function renderTranslationMenu(languagePicker) {
   const language = translationProfile().language;
-  const languageName = language === "zh-CN" ? "中文" : languages[language];
-  const title = languagePicker ? "目标语言" : "阅读方式";
+  const selected = preferences.language;
+  const title = ui(languagePicker ? "target" : "options");
   const row = (action, label, value = "", pressed) => `<button type="button" class="translation-menu-row"
     data-action="${action}" data-value="${html(value)}"${pressed === undefined ? "" : ` aria-pressed="${pressed}"`}>
     <span>${html(label)}</span>${pressed ? readerIcon("check") : action === "translation-languages" ? readerIcon("right") : ""}
   </button>`;
   const choices = languagePicker
-    ? Object.entries(languages).map(([code, label]) => row("translation-language", label, code, code === language)).join("")
-    : row("translation-format", "原文排版", "original", mode === "original")
-      + row("translation-format", languageName + "译文", "chinese", mode === "chinese")
-      + row("translation-format", "原文与" + languageName + "对照", "compare", mode === "compare")
-      + row("translation-languages", "目标语言　" + languages[language]);
-  const back = languagePicker ? button("translation-menu-back", "返回", { style: "translation-menu-back" }) : "";
+    ? row("translation-language", ui("system") + " · " + languages[systemLanguage], "system", selected === "system")
+      + Object.entries(languages).map(([code, label]) => row("translation-language", label, code, code === selected)).join("")
+    : row("translation-format", ui("original"), "original", mode === "original")
+      + row("translation-format", ui("compare"), "compare", mode === "compare")
+      + row("translation-languages", ui("target") + " · " + languages[language]);
+
+  const back = languagePicker ? button("translation-menu-back", ui("back"), { style: "translation-menu-back" }) : "";
   floating.innerHTML = `<div class="translation-overlay" data-overlay><section id="reader-translation-menu"
     class="translation-popover" role="dialog" aria-label="${title}">
     <div class="translation-menu-header"><b>${title}</b>${back}</div>${choices}</section></div>`;
@@ -3014,8 +3120,10 @@ function renderTranslationMenu(languagePicker) {
   const control = topbar.querySelector(".translation-control");
   const popup = floating.querySelector(".translation-popover");
   if (toolbar && control && popup) {
-    popup.style.top = `${toolbar.getBoundingClientRect().bottom + 4}px`;
-    popup.style.right = `${Math.min(Math.max(12, innerWidth - control.getBoundingClientRect().right), Math.max(12, innerWidth - 260))}px`;
+    const top = toolbar.getBoundingClientRect().bottom + 4;
+    popup.style.top = `${top}px`;
+    popup.style.maxHeight = `${Math.max(0, innerHeight - top - 12)}px`;
+    popup.style.right = `${Math.min(Math.max(12, innerWidth - control.getBoundingClientRect().right), Math.max(12, innerWidth - popup.offsetWidth - 12))}px`;
   }
 }
 
@@ -3083,7 +3191,20 @@ function handle(action, value) {
     case "reading-help": showLayer("reading-help"); break;
     case "history": showLayer("history"); break;
     case "open-history": openArticle(value, { restore: true }); break;
-    case "bookmarks": showLayer("bookmarks"); break;
+    case "bookmarks": {
+      const gestureHint = firstBookmarkTip("bookmarkListHintSeen");
+      showLayer("bookmarks", { gestureHint });
+      if (gestureHint) {
+        const panel = layer;
+        setTimeout(() => {
+          if (layer !== panel) return;
+          panel.gestureHint = false;
+          floating.querySelector(".bookmark-hint")?.remove();
+        }, Math.max(4200, host?.bookmarkFeedbackTimeout?.() || 0));
+      }
+      break;
+    }
+    case "selection-scope": openSelectionActions(value); break;
     case "bookmark-block": toggleBookmark(value); break;
     case "bookmark-article": saveCurrentArticleBookmark(); break;
     case "retry-article-bookmark":
@@ -3169,7 +3290,7 @@ function handle(action, value) {
     case "translation-menu-back": showLayer("translation-menu", { opener: layer?.opener }); break;
     case "translation-languages": showLayer("translation-languages", { opener: layer?.opener }); break;
     case "translation-language": {
-      if (!Object.hasOwn(languages, value)) break;
+      if (value !== "system" && !Object.hasOwn(languages, value)) break;
       const next = mode === "compare" ? "compare" : "chinese";
       dismissLayer();
       if (value !== preferences.language) {
@@ -3181,7 +3302,7 @@ function handle(action, value) {
       break;
     }
     case "translation-format":
-      if (!["original", "chinese", "compare"].includes(value)) break;
+      if (!["original", "compare"].includes(value)) break;
       dismissLayer();
       if (value !== mode || !connected) chooseTranslationFormat(value);
       break;
@@ -3205,7 +3326,12 @@ function handle(action, value) {
     case "translate-one": {
       const article = active;
       const block = article.blocks.find(item => item.id === value);
+      const selection = layer?.selection;
       dismissLayer();
+      if (selection && block) {
+        requestPassage(article, selection, false);
+        break;
+      }
       if (!block || !translatable(block)) break;
       const translate = () => {
         if (mode === "original") changeMode("chinese");
@@ -3227,34 +3353,13 @@ function handle(action, value) {
       const article = active;
       const block = article.blocks.find(item => item.id === value);
       if (!block || article.imageOnly) break;
+      const text = layer?.selection || block.text;
       dismissLayer();
       if (article.url === example.url && translationProfile().language === "zh-CN") {
         showLayer("explanation", { answer: "这段示例说明，系统即使继续给出看似合理的输出，也可能已经偏离原来的目标。" });
         break;
       }
-      withConnection(async () => {
-        showLayer("explanation", { answer: "正在解释该段落…" });
-        const token = ++toastEpoch;
-        const epoch = navEpoch;
-        const profile = translationProfile();
-        let preview = "";
-        try {
-          const answer = await rpc("translate", { ...profile, text: block.text,
-            context: isPdfAddress(article.url) ? "" : article.title, explain: true }, chunk => {
-            if (layer?.name !== "explanation" || token !== toastEpoch || navEpoch !== epoch) return;
-            preview += chunk;
-            const output = floating.querySelector(".dialog p");
-            if (output) output.textContent = preview;
-          });
-          if (layer?.name === "explanation" && token === toastEpoch) showLayer("explanation", { answer });
-        } catch (error) {
-          if (layer?.name !== "explanation" || token !== toastEpoch || navEpoch !== epoch) return;
-          dismissLayer();
-          translationError(error, () => {
-            if (active === article && navEpoch === epoch && profileKey() === profileKey(profile)) handle("explain", block.id);
-          });
-        }
-      });
+      requestPassage(article, text, true);
       break;
     }
     case "copy-selection":
@@ -3262,7 +3367,7 @@ function handle(action, value) {
       const text = layer?.selection || active.blocks.find(item => item.id === value)?.text;
       dismissLayer();
       if (text) tell(action === "copy-selection" ? "copy" : "share", { text });
-      if (text && action === "copy-selection") announce("已复制");
+      if (text && action === "copy-selection") announce(ui("copied"));
       break;
     }
     case "verify-connection": verifyChatGptConnection(); break;
@@ -3461,28 +3566,126 @@ scroller.addEventListener("pointerup", event => {
 }, { passive: true });
 for (const name of ["pointercancel", "scroll"]) scroller.addEventListener(name, resetBookmarkGesture, { passive: true });
 
-const clearPress = () => { clearTimeout(press?.timer); press = null; };
-scroller.addEventListener("pointerdown", event => {
-  if (event.button !== 0 || event.target.closest("a,button,input")) return;
-  const block = event.target.closest(".pair[data-anchor]");
+// A touch long-press belongs to WebView. Replacing its selection with a focused
+// dialog here would remove the handles before the reader can drag either end.
+function readingRange() {
+  if (tab !== "reading" || !active || active.imageOnly || layer || nativeNavigationOpen) return null;
+  const selection = window.getSelection?.();
+  if (!selection?.rangeCount || selection.isCollapsed) return null;
+  const range = selection.getRangeAt(0);
+  return scroller.contains(range.commonAncestorContainer) ? range : null;
+}
+
+function selectionBlock(range) {
+  const start = range?.startContainer;
+  return (start?.nodeType === 1 ? start : start?.parentElement)?.closest(".pair[data-anchor]");
+}
+
+// A range belongs to live DOM nodes. Continue translating into the normal
+// caches but coalesce streaming rows and incoming comments into one redraw.
+function deferWhileSelecting() {
+  if (!readingRange()) return false;
+  deferredArticle = active;
+  return true;
+}
+
+function flushSelectionUpdates() {
+  selectionActions.hidden = true;
+  if (deferredArticle && deferredArticle === active && tab === "reading") draw(currentAnchor());
+  deferredArticle = null;
+}
+
+function clearReadingSelection() {
+  if (readingRange()) window.getSelection().removeAllRanges();
+  flushSelectionUpdates();
+}
+
+function updateSelectionActions() {
+  selectionFrame = null;
+  const range = readingRange();
+  if (!range) {
+    flushSelectionUpdates();
+    return;
+  }
+  resetBookmarkGesture();
+  const block = selectionBlock(range);
+  if (!block) {
+    selectionActions.hidden = true;
+    return;
+  }
+  if (selectionActions.hidden) {
+    selectionActions.setAttribute("aria-label", ui("selection"));
+    selectionActions.innerHTML = ["selection", "paragraph"].map(scope =>
+      button("selection-scope", ui(scope), { value: scope, style: "" })).join("");
+    selectionActions.hidden = false;
+  }
+  const bounds = scroller.getBoundingClientRect();
+  const selected = range.getBoundingClientRect();
+  const above = (selected.top + selected.bottom) > (bounds.top + bounds.bottom);
+  selectionActions.style.top = above ? bounds.top + 8 + "px" : "auto";
+  selectionActions.style.bottom = above ? "auto" : innerHeight - bounds.bottom + 8 + "px";
+}
+
+function queueSelectionActions() {
+  if (selectionFrame == null) selectionFrame = requestAnimationFrame(updateSelectionActions);
+}
+
+document.addEventListener("selectionchange", queueSelectionActions);
+scroller.addEventListener("scroll", () => {
+  if (!selectionActions.hidden) queueSelectionActions();
+}, { passive: true });
+// Keep selection intact until the click (including stylus / touch compatibility mouse events).
+selectionActions.addEventListener("pointerdown", event => event.preventDefault());
+selectionActions.addEventListener("mousedown", event => event.preventDefault());
+
+function openSelectionActions(scope) {
+  const range = readingRange();
+  const block = selectionBlock(range);
   if (!block) return;
-  clearPress();
-  const x = event.clientX, y = event.clientY;
-  press = { x, y, timer: setTimeout(() => {
-    showLayer("context", { id: block.dataset.anchor, selection: String(window.getSelection()).trim() });
-    clearPress();
-  }, 620) };
-}, { passive: true });
-scroller.addEventListener("pointermove", event => {
-  if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12) clearPress();
-}, { passive: true });
-for (const name of ["pointerup", "pointercancel", "scroll"]) scroller.addEventListener(name, clearPress, { passive: true });
+  const selection = scope === "selection" ? String(window.getSelection()).trim() : "";
+  if (scope === "selection" && !selection) return;
+  const id = block.dataset.anchor;
+  clearReadingSelection();
+  showLayer("context", { id, selection });
+}
+
 scroller.addEventListener("contextmenu", event => {
+  if (event.pointerType !== "mouse" || event.sourceCapabilities?.firesTouchEvents || readingRange()) return;
   const block = event.target.closest(".pair[data-anchor]");
-  if (!block || event.target.closest("a")) return;
+  if (!block || event.target.closest("a,button,input")) return;
   event.preventDefault();
-  showLayer("context", { id: block.dataset.anchor, selection: String(window.getSelection()).trim() });
+  showLayer("context", { id: block.dataset.anchor });
 });
+
+// An excerpt must never overwrite the full paragraph's cached translation.
+function requestPassage(article, text, explain) {
+  const epoch = navEpoch;
+  const current = () => active === article && tab === "reading" && navEpoch === epoch;
+  withConnection(async () => {
+    if (!current()) return;
+    showLayer("explanation", { title: explain ? "explain" : "translated", answer: ui("working") });
+    const dialog = layer;
+    const profile = translationProfile();
+    const valid = () => current() && profileKey() === profileKey(profile);
+    let preview = "";
+    const present = answer => {
+      if (layer !== dialog || !valid()) return;
+      dialog.answer = answer;
+      const output = floating.querySelector(".dialog p");
+      if (output) output.textContent = answer;
+    };
+    try {
+      const answer = await rpc("translate", { ...profile, text,
+        context: isPdfAddress(article.url) ? "" : article.title, explain },
+        chunk => present(preview += chunk));
+      present(answer);
+    } catch (error) {
+      if (layer !== dialog || !valid()) return;
+      dismissLayer();
+      translationError(error, () => { if (valid()) requestPassage(article, text, explain); });
+    }
+  }, false, current);
+}
 
 applyPreferences();
 tell("translation-profile", translationProfile());

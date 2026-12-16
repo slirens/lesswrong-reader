@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "连接设置" },
+    { "name": "open_post", "value": "在阅读器中打开" },
+    { "name": "back", "value": "返回阅读器" },
+    { "name": "connect", "value": "连接" },
+    { "name": "go_on", "value": "继续" },
+    { "name": "sign_in", "value": "访问阅读器" },
+    { "name": "password", "value": "阅读器访问密码" },
+    { "name": "intro", "value": "连接自托管的 HTTPS 阅读器，即可阅读和翻译 LessWrong 公开文章。" },
+    { "name": "invalid", "value": "请输入 HTTPS 站点地址，例如 https://reader.example.com。" },
+    { "name": "save_error", "value": "已连接，但无法保存地址。" },
+    { "name": "network_error", "value": "请检查网络和服务器的 HTTPS 证书。" },
+    { "name": "read_error", "value": "无法读取已保存的阅读器地址。" },
+    { "name": "cancel_button", "value": "取消" },
+    { "name": "need_post", "value": "请先打开一篇 LessWrong 帖子。" },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

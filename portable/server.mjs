@@ -7,6 +7,8 @@ import { fetchArticle, ReaderError, translateParagraph } from "./reader.mjs";
 const assets = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/reader.css", ["reader.css", "text/css; charset=utf-8"]],
+  ["/languages.mjs", ["languages.mjs", "text/javascript; charset=utf-8"]],
+  ["/labels.mjs", ["labels.mjs", "text/javascript; charset=utf-8"]],
   ["/reader.js", ["reader.js", "text/javascript; charset=utf-8"]]
 ]);
 

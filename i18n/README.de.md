@@ -1,14 +1,14 @@
 # LessWrong Reader – Zweisprachig lesen und übersetzen
 
-[English](../README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Русский](README.ru.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](../README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Русский](README.ru.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md)
 
-**Vergleiche Original und Übersetzung Absatz für Absatz.** Öffne einen LessWrong-Beitrag in der Android-App und tippe auf **翻译** (Übersetzen). Beim Lesen kannst du einer Fußnote folgen, zur Diskussion springen oder eine Textstelle speichern, ohne den Beitrag in einen Chat kopieren zu müssen.
+**Vergleiche Original und Übersetzung Absatz für Absatz.** Öffne einen LessWrong-Beitrag in der Android-App und tippe auf **Übersetzen ▾ → Zweisprachig**. Beim Lesen kannst du einer Fußnote folgen, zur Diskussion springen oder eine Textstelle speichern, ohne den Beitrag in einen Chat kopieren zu müssen.
 
-[Android-APK](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.0-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-arm64-setup.exe) · [Webversion selbst hosten](../portable/README.md) · [Alle Versionen](https://github.com/slirens/lesswrong-reader/releases)
+[Android-APK](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-arm64-setup.exe) · [Webversion selbst hosten](../portable/README.md) · [Alle Versionen](https://github.com/slirens/lesswrong-reader/releases)
 
-![Android-Leseansicht mit dem englischen Beispieltext „Why Agents Fail Silently“ und der chinesischen Übersetzung in zwei Spalten](../docs/assets/compare.png)
+![Beispiel · Englisch und Deutsch](../docs/assets/compare-de.png)
 
-*Vorschau der Android-Leseansicht mit dem mitgelieferten Beispieltext. [Inhaltsverzeichnis im Dunkelmodus ansehen](../docs/assets/contents.png).*
+*Beispiel · Englisch und Deutsch · [Dunkelmodus](../docs/assets/contents-de.png) · [Leseprobe](https://slirens.github.io/lesswrong-reader/de/)*
 
 ## Welche Version passt zu dir?
 
@@ -20,19 +20,19 @@
 | iPadOS ab 17 | [Xcode-Projekt](../platforms/ipados/README.md) | Nur Quellcode. Eine signierte iPad-App wurde bislang nicht veröffentlicht. |
 | HarmonyOS NEXT | [DevEco-Studio-Projekt](../platforms/harmonyos/README.md) | Nur Quellcode. Der Lesemodus greift per HTTPS auf deine eigene Webversion zu. |
 
-Android v1.0.0 steht als **Debug-APK** bereit. Die beiden Windows-Installationsprogramme für v1.0.1 sind **nicht signiert**. Vergleiche vor der Installation die [SHA-256-Prüfsummen](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/SHA256SUMS.txt). Die Android-App wurde auf einem OPPO Pad 3 Pro getestet. Für Windows x64 gab es einen kurzen Funktionstest. Der Test auf ARM64-Hardware steht noch aus.
+Android v1.0.2 ist eine Debug-APK. Die Windows-Installationsdateien sind unsigniert. Prüfe die [SHA-256-Werte](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/SHA256SUMS.txt). Der Test auf ARM64-Hardware steht noch aus.
 
 ## Einen Beitrag auf Android lesen
 
-1. **Im Original beginnen.** Öffne einen Beitrag auf der Startseite oder teile einen Link mit Reader. Tippe auf den Pfeil neben **翻译** und wähle **原文排版**, um das Original in der Leseansicht zu öffnen. Dafür brauchst du kein Konto bei einem KI-Anbieter.
-2. **Formulierungen vergleichen.** Wähle unter **目标语言** die Zielsprache und richte einen Übersetzungsdienst ein. Für Englisch und Chinesisch wählst du **原文与中文对照**. Die Bezeichnung richtet sich nach der gewählten Sprache. In breiten Fenstern im Querformat stehen Original und Übersetzung nebeneinander. In schmalen Fenstern folgt die Übersetzung direkt unter dem jeweiligen Absatz.
-3. **Zur Diskussion springen.** Über **目录与评论** erreichst du das Inhaltsverzeichnis und die Kommentare. Tippe zweimal auf den Text, um den ganzen Beitrag zu speichern, oder halte einen Absatz gedrückt, um nur diese Stelle zu speichern. Mit **退出阅读模式** kehrst du zur Originalseite zurück.
+1. Öffne einen öffentlichen Beitrag. Mit **Übersetzen ▾ → Original** kannst du ohne Anmeldung lesen.
+2. Wähle unter **Zielsprache** Deutsch und dann **Zweisprachig**. **Übersetzen** zeigt nur die Übersetzung. **Lesemodus beenden** führt zurück zur Webseite.
+3. Mit **Inhalt und Kommentare** springst du zu Abschnitten. Ein Doppeltipp speichert den Artikel. Halte den Text gedrückt, ziehe an den Griffen und tippe auf **Auswahl**.
 
 Reader übersetzt zuerst den Text in der Nähe deiner Leseposition. Unter Android kann die App außerdem sichtbare Beitragstitel, Fußnoten, Linktexte und zugängliche Antworten übersetzen, auch wenn diese eingeklappt sind. Filter und Seitenwechsel funktionieren weiterhin über LessWrong.
 
 ## Sprachen, API-Schlüssel und Kosten
 
-**Die Benutzeroberfläche ist überwiegend auf Chinesisch.** Die neun Anleitungen beschreiben dieselbe App. Unter Android stehen Chinesisch in vereinfachter und traditioneller Schrift, Englisch, Japanisch und Koreanisch als Zielsprachen zur Wahl. Windows und die Webversion unterstützen beide chinesischen Schriftvarianten sowie Japanisch. Deutsch ist derzeit nur als Sprache der Anleitung verfügbar.
+Android, Windows und die Webversion bieten die 11 oben aufgeführten Zielsprachen an. Die wichtigsten Bedienelemente und die voreingestellte Zielsprache folgen dem System. Deine Auswahl bleibt gespeichert. Mit **Systemsprache** setzt du sie zurück. Einige weitere Dialoge sind auf Chinesisch.
 
 - **Android** unterstützt berechtigte ChatGPT-Tarife sowie eigene API-Schlüssel für OpenAI, Gemini, Claude, DeepSeek, Kimi, GLM und kompatible Endpunkte. Du kannst ein Modell auswählen, die verfügbaren Reasoning-Optionen anpassen und den vom Dienst gemeldeten Token-Verbrauch auf diesem Gerät einsehen.
 - **Windows und die Webversion** nutzen die OpenAI-API. Unter Windows bleibt der Schlüssel für die laufende Sitzung gespeichert. Bei der selbst gehosteten Webversion verbleibt er auf dem Server.

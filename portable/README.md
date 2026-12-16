@@ -14,7 +14,7 @@ npm ci
 npm start
 ```
 
-Open [http://127.0.0.1:8733/](http://127.0.0.1:8733/) on that computer. The controls are in Chinese. Paste a public `https://www.lesswrong.com/posts/…` URL into **文章网址** and select **打开文章** (Open). You can also [load a sample post locally](http://127.0.0.1:8733/?post=https%3A%2F%2Fwww.lesswrong.com%2Fposts%2FnQWavk9mnwcv6ScMR%2Fnew-lesswrong-editor-also-an-update-to-our-llm-policy). No API key is required for the original.
+Open [http://127.0.0.1:8733/](http://127.0.0.1:8733/) on that computer. Paste a public `https://www.lesswrong.com/posts/…` link into **Post URL** and select **Open post**. You can also [load a sample post locally](http://127.0.0.1:8733/?post=https%3A%2F%2Fwww.lesswrong.com%2Fposts%2FnQWavk9mnwcv6ScMR%2Fnew-lesswrong-editor-also-an-update-to-our-llm-policy). No API key is required for the original.
 
 The reader extracts the title, author, headings and body text. Use the source link to view images, comments, interactive content or sign in to LessWrong. For PDF reading and more translation providers, see [Android](../README.md).
 
@@ -29,9 +29,11 @@ npm start
 
 The key stays on the server. Translation sends text to the [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create) with `store: false` and uses the configured project's quota. The default model ID in [server.mjs](server.mjs) is `gpt-6-luna`. Set `READER_OPENAI_MODEL` to an available Responses API text model before starting the server if your project needs a different one.
 
-- Choose Simplified Chinese, Traditional Chinese or Japanese. Select **翻译当前页** (Translate page) to prioritize paragraphs near your reading position.
-- For just one passage, select **对照** (Parallel) and **翻译此段** (Translate paragraph). Code blocks stay in the original language.
-- **暂停翻译** pauses the queue. **继续翻译** resumes it. **重试此段** retries a failed paragraph. Keep the page open to retain completed translations.
+In v1.0.2, the controls and default translation language follow your browser language, falling back to English. Both support English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, German, French, Russian, Portuguese and Indonesian.
+
+- For an English post, choose the language you want under **Target language**, then select **Translate**. The reader starts near your current paragraph. The browser remembers your choice for this site until you select **Follow system** or clear site data. The controls keep their language.
+- For just one passage, select **Bilingual** and **Translate paragraph**. Code blocks stay in the original language.
+- Use **Pause** and **Resume** to control the queue, or **Retry paragraph** after an error. Keep the page open to retain completed translations.
 
 ## Access from a tablet
 
@@ -93,9 +95,11 @@ npm start
 
 密钥留在服务端。发起翻译后，相关文本会发送到 [OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses/methods/create)，请求设置 `store: false`，消耗服务端配置的 API 项目额度。[服务代码](server.mjs)中的默认模型 ID 为 `gpt-6-luna`。如项目无权使用，请在启动前将 `READER_OPENAI_MODEL` 设为有权限使用的 Responses API 文本模型。
 
-- 选择简体中文、繁体中文或日文，点「翻译当前页」，优先处理阅读位置附近的段落。
+从 v1.0.2 起，界面和默认翻译语言跟随浏览器语言，未匹配时使用英语。两者都支持英语、简体中文、繁体中文、日语、韩语、西班牙语、德语、法语、俄语、葡萄牙语和印度尼西亚语。
+
+- 在「目标语言」中选择想读的语言，点「翻译」，优先处理阅读位置附近的段落。浏览器会为当前站点记住选择，直到改回「跟随系统」或清除站点数据。切换目标语言不影响界面语言。
 - 只想翻译一段时，切到「对照」，再点「翻译此段」。代码块保留原文。
-- 支持「暂停翻译」「继续翻译」和「重试此段」。保留当前页面即可继续阅读已有译文。
+- 支持「暂停」「继续翻译」和「重试此段」。保留当前页面即可继续阅读已有译文。
 
 ### 从平板访问
 

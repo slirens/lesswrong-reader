@@ -20,14 +20,14 @@ enum ReaderFailure: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notArticle: return "暂时无法提取此页正文。可以继续浏览原网页。"
-        case .pageChanged: return "网页已切换，请在当前文章重新点击翻译。"
-        case .incomplete: return "翻译服务未返回完整译文。可重新尝试。"
-        case .credentials: return "API 认证失败。请检查个人密钥和模型权限。"
-        case .quota: return "API 请求达到频率限制，或该项目额度不足。"
-        case .network: return "暂时无法连接翻译服务，请稍后重试。"
-        case .keychain: return "本机钥匙串当前无法读取或更新。"
-        case .keyFormat: return "密钥含有空格、换行或无效字符，请检查复制内容。"
+        case .notArticle: return String(localized: "Could not open this post in the reader. Check the link or visit LessWrong.")
+        case .pageChanged: return String(localized: "The page changed. Translate the current post again.")
+        case .incomplete: return String(localized: "Could not translate. Check the API key, model and network.")
+        case .credentials: return String(localized: "Could not translate. Check the API key, model and network.")
+        case .quota: return String(localized: "Rate limit or quota reached. Check usage before retrying.")
+        case .network: return String(localized: "Request failed. Check the connection and try again.")
+        case .keychain: return String(localized: "Keychain is unavailable.")
+        case .keyFormat: return String(localized: "Check the key and model and try again.")
         }
     }
 }
@@ -113,7 +113,7 @@ final class ReaderBrowser: NSObject, ObservableObject, WKNavigationDelegate, WKU
         }
         guard let url = action.request.url, Self.isSiteURL(url) else {
             decisionHandler(.cancel)
-            if action.navigationType == .linkActivated { failure = "可以长按外部链接，并复制链接地址。" }
+            if action.navigationType == .linkActivated { failure = String(localized: "Hold an external link to copy it.") }
             return
         }
         if action.targetFrame == nil {
@@ -151,6 +151,6 @@ final class ReaderBrowser: NSObject, ObservableObject, WKNavigationDelegate, WKU
 
     private func reportFailure(_ error: Error) {
         updateNavigation()
-        if (error as? URLError)?.code != .cancelled { failure = "网页加载失败，可以重新输入地址后重试。" }
+        if (error as? URLError)?.code != .cancelled { failure = String(localized: "Could not open this post in the reader. Check the link or visit LessWrong.") }
     }
 }

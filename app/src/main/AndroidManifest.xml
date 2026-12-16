@@ -16,7 +16,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/reader_icon"
         android:roundIcon="@mipmap/reader_icon"
-        android:label="LessWrong 阅读器"
+        android:label="@string/reader_app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">

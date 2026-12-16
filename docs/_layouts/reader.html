@@ -1,35 +1,46 @@
 <!doctype html>
-<html lang="{{ page.lang }}">
+{% assign current = site.data.languages | where: 'code', page.lang | first %}
+{% assign tag = current.tag | default: current.code %}
+{% assign original = site.data.languages | where: 'code', 'en' | first %}
+{% assign target = current %}
+{% if page.lang == 'en' %}{% assign target = site.data.languages | where: 'code', 'zh' | first %}{% endif %}
+{% assign target_tag = target.tag | default: target.code %}
+{% assign compare = '/assets/compare-' | append: page.lang | append: '.png' %}
+{% assign contents = '/assets/contents-' | append: page.lang | append: '.png' %}
+<html lang="{{ tag }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LessWrong Reader · {{ page.title | escape }}</title>
   <meta name="description" content="{{ page.description | escape }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
-  {% for item in site.data.languages %}<link rel="alternate" hreflang="{{ item.code }}" href="{{ item.path | absolute_url }}">
-  {% if item.code == page.lang %}{% assign current = item %}{% endif %}{% endfor %}
+  {% for item in site.data.languages %}<link rel="alternate" hreflang="{{ item.tag | default: item.code }}" href="{{ item.path | absolute_url }}">
+  {% endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ '/' | absolute_url }}">
   <link rel="icon" href="{{ '/assets/icon.png' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="{{ current.locale }}">
   <meta property="og:title" content="LessWrong Reader · {{ page.title | escape }}">
   <meta property="og:url" content="{{ page.url | absolute_url }}">
   <meta property="og:description" content="{{ page.description | escape }}">
-  <meta property="og:image" content="{{ '/assets/share.png' | absolute_url }}">
-  <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="LessWrong Reader — One essay. Two languages.">
+  <meta property="og:image" content="{{ compare | absolute_url }}">
+  <meta property="og:image:width" content="1240">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="{{ page.preview | escape }}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "LessWrong Reader",
+      "inLanguage": "{{ tag }}",
+      "softwareVersion": "{{ site.release_version }}",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": ["Android", "Windows"],
       "url": "{{ page.url | absolute_url }}",
       "description": {{ page.description | jsonify }},
-      "screenshot": "{{ '/assets/compare.png' | absolute_url }}",
+      "screenshot": "{{ compare | absolute_url }}",
       "downloadUrl": "{{ site.repo_url }}/releases/latest",
       "license": "{{ site.repo_url }}/blob/main/LICENSE"
     }
@@ -43,7 +54,7 @@
       <details>
         <summary>{{ current.name }}</summary>
         <nav>
-          {% for item in site.data.languages %}<a lang="{{ item.code }}" hreflang="{{ item.code }}" href="{{ item.path | relative_url }}"{% if item.code == page.lang %} aria-current="page"{% endif %}>{{ item.name }}</a>
+          {% for item in site.data.languages %}<a lang="{{ item.tag | default: item.code }}" hreflang="{{ item.tag | default: item.code }}" href="{{ item.path | relative_url }}"{% if item.code == page.lang %} aria-current="page"{% endif %}>{{ item.name }}</a>
           {% endfor %}
         </nav>
       </details>
@@ -60,26 +71,27 @@
       <div class="demo">
         <fieldset>
           <legend>{{ page.demo }}</legend>
-          <input type="radio" id="en" name="sample"><label for="en">EN</label>
-          <input type="radio" id="zh" name="sample"><label for="zh" lang="zh">中文</label>
+          <input type="radio" id="original" name="sample"><label for="original" lang="en">English</label>
+          <input type="radio" id="translation" name="sample"><label for="translation" lang="{{ target_tag }}">{{ target.name }}</label>
           <input type="radio" id="both" name="sample" checked><label for="both">{{ page.both }}</label>
           <article>
-            <h2 lang="en">A better question</h2>
-            <h2 lang="zh">换个问法</h2>
-            <p lang="en">Before a debate, write down one thing that would change your mind.</p>
-            <p lang="zh">开始辩论前，先写下一件能让你改变看法的事。</p>
-            <p lang="en">Then ask the other person what would change theirs.</p>
-            <p lang="zh">然后问问对方，什么会让他们改变看法。</p>
+            <h2 lang="en">{{ original.sample.title | escape }}</h2>
+            <h2 lang="{{ target_tag }}">{{ target.sample.title | escape }}</h2>
+            <p lang="en">{{ original.sample.first | escape }}</p>
+            <p lang="{{ target_tag }}">{{ target.sample.first | escape }}</p>
+            <p lang="en">{{ original.sample.second | escape }}</p>
+            <p lang="{{ target_tag }}">{{ target.sample.second | escape }}</p>
           </article>
         </fieldset>
       </div>
     </section>
     <section id="download">
-      <h2>{{ page.download }}</h2>
+      <h2>{{ page.download }} · {{ site.release_version }}</h2>
+      <p>{{ page.languages | escape }}</p>
       <p>{{ page.limits }}</p>
       <div class="edition">
         <h3>Android 8+</h3><p>{{ page.android }}</p>
-        <div><a href="{{ site.downloads.android }}">APK v1.0.0 ↓</a></div>
+        <div><a href="{{ site.downloads.android }}">APK {{ site.release_version }} ↓</a></div>
       </div>
       <div class="edition">
         <h3>Windows</h3><p>{{ page.windows }}</p>
@@ -87,7 +99,7 @@
       </div>
       <div class="edition">
         <h3>Web</h3><p>{{ page.web }}</p>
-        <div><a href="{{ site.repo_url }}/tree/main/portable{% if page.lang == 'zh' %}#中文{% endif %}">Node.js ↗</a></div>
+        <div><a href="{{ site.repo_url }}/tree/main/portable{% if page.lang == 'zh' or page.lang == 'zh-TW' %}#中文{% endif %}">Node.js ↗</a></div>
       </div>
       <div class="more">
         <a href="{{ site.downloads.checksums }}">SHA-256 ↓</a>
@@ -95,8 +107,8 @@
       </div>
     </section>
     <figure>
-      <a href="{{ '/assets/compare.png' | relative_url }}"><img loading="lazy" src="{{ '/assets/compare.png' | relative_url }}" width="1240" height="676" alt="{{ page.preview | escape }}"></a>
-      <figcaption>{{ page.preview }} · <a href="{{ '/assets/contents.png' | relative_url }}">{{ page.dark }} ↗</a></figcaption>
+      <a href="{{ compare | relative_url }}"><img loading="lazy" src="{{ compare | relative_url }}" width="1240" height="720" alt="{{ page.preview | escape }}"></a>
+      <figcaption>{{ page.preview }} · <a href="{{ contents | relative_url }}">{{ page.dark }} ↗</a></figcaption>
     </figure>
   </main>
   <footer>

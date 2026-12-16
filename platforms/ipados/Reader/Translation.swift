@@ -2,21 +2,58 @@ import Foundation
 import Security
 
 enum TranslationLanguage: String, CaseIterable, Identifiable, Sendable {
-    case simplifiedChinese, traditionalChinese, japanese
+    // Preserve the original raw values so existing @AppStorage selections still work.
+    case system, english, simplifiedChinese, traditionalChinese, japanese, korean
+    case spanish, german, french, russian, portuguese, indonesian
 
     var id: Self { self }
+    var resolved: Self {
+        guard self == .system else { return self }
+        let language = Locale.Language(identifier: Locale.preferredLanguages.first ?? "en")
+        switch language.languageCode?.identifier {
+        case "zh":
+            return language.script?.identifier == "Hant" ? .traditionalChinese : .simplifiedChinese
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "es": return .spanish
+        case "de": return .german
+        case "fr": return .french
+        case "ru": return .russian
+        case "pt": return .portuguese
+        case "id", "in": return .indonesian
+        default: return .english
+        }
+    }
     var label: String {
         switch self {
+        case .system: return String(localized: "Follow system") + " · " + resolved.label
+        case .english: return "English"
         case .simplifiedChinese: return "简体中文"
         case .traditionalChinese: return "繁體中文"
         case .japanese: return "日本語"
+        case .korean: return "한국어"
+        case .spanish: return "Español"
+        case .german: return "Deutsch"
+        case .french: return "Français"
+        case .russian: return "Русский"
+        case .portuguese: return "Português"
+        case .indonesian: return "Bahasa Indonesia"
         }
     }
     var prompt: String {
         switch self {
+        case .system: return resolved.prompt
+        case .english: return "English"
         case .simplifiedChinese: return "Simplified Chinese"
         case .traditionalChinese: return "Traditional Chinese"
         case .japanese: return "Japanese"
+        case .korean: return "Korean"
+        case .spanish: return "Spanish"
+        case .german: return "German"
+        case .french: return "French"
+        case .russian: return "Russian"
+        case .portuguese: return "Portuguese"
+        case .indonesian: return "Indonesian"
         }
     }
 }

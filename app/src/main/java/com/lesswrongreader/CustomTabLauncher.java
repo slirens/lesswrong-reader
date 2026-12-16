@@ -46,7 +46,7 @@ final class CustomTabLauncher {
         Bundle extras = new Bundle();
         extras.putBinder(SESSION, null);
         PendingIntent complete = toolbarAction(activity, attemptId, PendingIntent.FLAG_CANCEL_CURRENT);
-        String label = activity.getString(R.string.auth_check_action);
+        String label = activity.getString(R.string.reader_check);
         Bundle action = new Bundle();
         action.putInt(CUSTOM_ACTION + "ID", 0);
         action.putParcelable(CUSTOM_ACTION + "ICON", checkIcon(activity));

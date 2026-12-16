@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "設定" },
+    { "name": "open_post", "value": "リーダーで開く" },
+    { "name": "back", "value": "リーダーに戻る" },
+    { "name": "connect", "value": "接続" },
+    { "name": "go_on", "value": "続ける" },
+    { "name": "sign_in", "value": "リーダーにログイン" },
+    { "name": "password", "value": "リーダーのパスワード" },
+    { "name": "intro", "value": "自分で運用する HTTPS リーダーに接続すると、LessWrong の公開記事を読んで翻訳できます。" },
+    { "name": "invalid", "value": "https://reader.example.com などの HTTPS アドレスを入力してください。" },
+    { "name": "save_error", "value": "接続しましたが、アドレスを保存できませんでした。" },
+    { "name": "network_error", "value": "ネットワークとサーバーの HTTPS 証明書を確認してください。" },
+    { "name": "read_error", "value": "保存済みのアドレスを読み込めません。" },
+    { "name": "cancel_button", "value": "キャンセル" },
+    { "name": "need_post", "value": "先に LessWrong の記事を開いてください。" },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

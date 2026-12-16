@@ -135,13 +135,15 @@ h1 { font: 700 clamp(2rem, 5.5vw, 3.8rem)/1.1 Georgia, "Songti SC", "Noto Serif 
   padding-block: .65rem;
   border-block: 1px solid var(--line);
 }
-#view { display: flex; gap: .18rem; min-inline-size: 0; border: 0; padding: 0; }
+#view { display: flex; flex-wrap: wrap; gap: .18rem; min-inline-size: 0; border: 0; padding: 0; }
 #view label { position: relative; display: grid; place-items: center; min-block-size: 2.75rem; }
 #view input { position: absolute; opacity: 0; }
 #view span { border-radius: .25rem; cursor: pointer; padding: .6rem .8rem; }
 #view input:checked + span { color: var(--accent-text); background: var(--panel); font-weight: 700; }
 #view input:focus-visible + span { outline: 2px solid var(--focus); }
-.language { display: flex; gap: .55rem; align-items: center; }
+.language { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; max-inline-size: 100%; }
+.language select, .toolbar-heading, button { max-inline-size: 100%; }
+button { overflow-wrap: anywhere; }
 .service { color: var(--muted); font-size: .9rem; padding-block: .65rem; }
 #contents { border-block-end: 1px solid var(--line); margin-block-end: 1rem; }
 #contents summary { min-block-size: 2.75rem; cursor: pointer; padding-block: .55rem; }

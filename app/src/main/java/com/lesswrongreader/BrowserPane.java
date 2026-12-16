@@ -77,6 +77,7 @@ public final class BrowserPane extends LinearLayout {
         void loginToTranslate(String format);
         default void reloginToTranslate(String format) { loginToTranslate(format); }
         String translationLanguage();
+        boolean followsSystemLanguage();
         String translationModel();
         long translationSession();
         void prepareArticle(String url);
@@ -93,8 +94,6 @@ public final class BrowserPane extends LinearLayout {
     private static final int MAX_PAGE_BATCHES = 2;
     private static final int COMPACT_TOOLBAR_WIDTH = 450;
     private static final int LARGE_TEXT_TOOLBAR_WIDTH = 600;
-    private static final String[] LANGUAGE_CODES = {"zh-CN", "zh-TW", "en", "ja", "ko"};
-    private static final String[] LANGUAGE_LABELS = {"简体中文", "繁體中文", "English", "日本語", "한국어"};
     private final Callbacks callbacks;
     private final LinearLayout toolbar;
     private final LinearLayout addressRow;
@@ -179,12 +178,12 @@ public final class BrowserPane extends LinearLayout {
                 dp(ReaderChrome.TOOLBAR_INSET), dp(ReaderChrome.TOOLBAR_VERTICAL));
         toolbar.addView(addressRow, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
-        tools = iconButton("打开站点导航与 Reader 工具");
+        tools = iconButton(text(R.string.reader_tools));
         tools.setOnClickListener(view -> callbacks.openTools());
         addressRow.addView(tools, new LayoutParams(dp(ReaderChrome.TOOLBAR_TARGET), dp(ReaderChrome.TOOLBAR_TARGET)));
 
         FrameLayout addressField = new FrameLayout(activity);
-        addressDisplay = button("输入网页地址", "网页地址");
+        addressDisplay = button(text(R.string.reader_input), text(R.string.reader_address));
         addressDisplay.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
         addressDisplay.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         addressDisplay.setEllipsize(TextUtils.TruncateAt.END);
@@ -208,8 +207,8 @@ public final class BrowserPane extends LinearLayout {
         address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         address.setImeOptions(EditorInfo.IME_ACTION_GO | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        address.setHint("输入网页地址");
-        address.setContentDescription("网页地址");
+        address.setHint(text(R.string.reader_input));
+        address.setContentDescription(text(R.string.reader_address));
         address.setTextSize(14);
         address.setPadding(dp(12), 0, dp(12), 0);
         address.setOnEditorActionListener((view, action, event) -> {
@@ -233,14 +232,12 @@ public final class BrowserPane extends LinearLayout {
         addressParams.setMarginStart(dp(ReaderChrome.TOOLBAR_GAP));
         addressRow.addView(addressField, addressParams);
 
-        translate = button("翻译", null);
+        translate = button(text(R.string.reader_translate), null);
         translate.setOnClickListener(view -> {
             finishAddressEdit();
-            if (waitingForConnectionResume) enterReadingMode(readingFormat);
-            else if (readingMode && TRANSLATED.equals(readingFormat)) showTranslationMenu();
-            else enterReadingMode(TRANSLATED);
+            enterReadingMode(TRANSLATED);
         });
-        translationDropdown = iconButton("翻译和阅读方式");
+        translationDropdown = iconButton(text(R.string.reader_menu));
         translationDropdown.setOnClickListener(view -> {
             finishAddressEdit();
             showTranslationMenu();
@@ -257,12 +254,11 @@ public final class BrowserPane extends LinearLayout {
         arrowSlot.addView(translationDivider, new FrameLayout.LayoutParams(dp(1), dp(24), Gravity.START | Gravity.CENTER_VERTICAL));
         translationActions.addView(translate, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
         translationActions.addView(arrowSlot, new LayoutParams(dp(ReaderChrome.TOOLBAR_TARGET), LayoutParams.MATCH_PARENT));
-        exitReading = button("显示原网页", "显示当前原网页");
+        exitReading = button(text(R.string.reader_exit), null);
         exitReading.setOnClickListener(view -> exitReadingMode());
         exitReading.setMinWidth(dp(112));
         exitReading.setMinimumWidth(dp(112));
         exitReading.setSingleLine(false);
-        exitReading.setMaxLines(2);
         actionsRow = new LinearLayout(activity);
         actionsRow.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         actionsRow.setPaddingRelative(dp(ReaderChrome.TOOLBAR_INSET), 0,
@@ -274,7 +270,7 @@ public final class BrowserPane extends LinearLayout {
         separator = new View(activity);
         toolbar.addView(separator, new LayoutParams(LayoutParams.MATCH_PARENT, dp(1)));
         progress = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
-        progress.setContentDescription("网页加载进度");
+        progress.setContentDescription(text(R.string.reader_progress));
         progress.setMax(100);
         progress.setVisibility(GONE);
         addView(progress, new LayoutParams(LayoutParams.MATCH_PARENT, dp(3)));
@@ -287,14 +283,14 @@ public final class BrowserPane extends LinearLayout {
         noticeText.setTextSize(14);
         noticeText.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         notice.addView(noticeText, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        retry = button("重试", null);
+        retry = button(text(R.string.reader_retry), null);
         retry.setOnClickListener(view -> {
             Runnable action = noticeAction;
             hideNotice();
             if (action != null) action.run();
         });
         notice.addView(retry, new LayoutParams(LayoutParams.WRAP_CONTENT, dp(48)));
-        dismissNotice = iconButton("关闭翻译建议");
+        dismissNotice = iconButton(text(R.string.reader_close));
         dismissNotice.setOnClickListener(view -> hideNotice());
         notice.addView(dismissNotice, new LayoutParams(dp(48), dp(48)));
         notice.setVisibility(GONE);
@@ -380,7 +376,7 @@ public final class BrowserPane extends LinearLayout {
         }
         String target = upgradeLessWrong(url == null ? "" : url.trim());
         if (!isBrowsableAddress(target)) {
-            showNotice("请输入有效的网页地址。", false);
+            showNotice(text(R.string.reader_invalid), false);
             return;
         }
         if (sameAddress(target, activeUrl)) {
@@ -439,8 +435,8 @@ public final class BrowserPane extends LinearLayout {
     void showInlineBookmarkResult(String result, Runnable onRetry) {
         if (!isShown() || !canBookmarkInlineArticle()) return;
         boolean failed = !"saved".equals(result) && !"duplicate".equals(result);
-        String message = "saved".equals(result) ? "已收藏文章"
-                : "duplicate".equals(result) ? "已在收藏中" : "收藏失败";
+        String message = ("saved".equals(result) || "duplicate".equals(result)) ? text(R.string.reader_saved)
+                : text(R.string.reader_save_failed);
         removeCallbacks(hideBookmarkFeedback);
         bookmarkFeedback.removeAllViews();
         bookmarkFeedback.setMinimumHeight(dp(56));
@@ -458,7 +454,7 @@ public final class BrowserPane extends LinearLayout {
         label.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         bookmarkFeedback.addView(label);
         if (failed && onRetry != null) {
-            Button again = theme.row("重试", Color.TRANSPARENT, Color.WHITE, 48);
+            Button again = theme.row(text(R.string.reader_retry), Color.TRANSPARENT, Color.WHITE, 48);
             again.setOnClickListener(view -> {
                 hideBookmarkFeedback.run();
                 onRetry.run();
@@ -611,7 +607,7 @@ public final class BrowserPane extends LinearLayout {
             String message = connected
                     ? "已切换翻译服务。已完成的译文仍可阅读。"
                     : "翻译服务已断开。已完成的译文仍可阅读。";
-            showNotice(message, connected ? "继续翻译" : "连接翻译服务", () -> enterReadingMode(readingFormat), false);
+            showNotice(message, connected ? text(R.string.reader_resume) : text(R.string.reader_connect), () -> enterReadingMode(readingFormat), false);
             updateActions();
             return;
         }
@@ -782,7 +778,7 @@ public final class BrowserPane extends LinearLayout {
             entered = "https://" + entered;
         }
         if (!isBrowsable(Uri.parse(entered))) {
-            address.setError("请输入有效的网页地址");
+            address.setError(text(R.string.reader_invalid));
             return;
         }
         address.setError(null);
@@ -871,7 +867,7 @@ public final class BrowserPane extends LinearLayout {
 
     private void syncAddress() {
         if (addressEditing) return;
-        String hint = "输入网页地址";
+        String hint = text(R.string.reader_input);
         if (activeUrl.isEmpty()) {
             addressDisplay.setText(hint);
             addressDisplay.setContentDescription(hint);
@@ -885,12 +881,12 @@ public final class BrowserPane extends LinearLayout {
         if (hostEnd < label.length()) label.setSpan(new ForegroundColorSpan(theme.muted),
                 hostEnd, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         addressDisplay.setText(label);
-        addressDisplay.setContentDescription("网页地址，" + activeUrl + "，点按编辑");
+        addressDisplay.setContentDescription(text(R.string.reader_address) + " · " + activeUrl);
     }
 
     private void updateActions() {
         boolean enabled = !activeUrl.isEmpty();
-        translate.setContentDescription(chatConnected ? "翻译" : "翻译，需先连接翻译服务");
+        translate.setContentDescription(chatConnected ? text(R.string.reader_translate) : text(R.string.reader_translate) + " · " + text(R.string.reader_connect));
         translate.setEnabled(enabled);
         translationDropdown.setEnabled(enabled);
         exitReading.setVisibility(readingMode ? VISIBLE : GONE);
@@ -936,7 +932,7 @@ public final class BrowserPane extends LinearLayout {
         boolean open = translationPopup != null;
         translationDropdown.setImageDrawable(theme.icon(open ? R.drawable.reader_chevron_up : R.drawable.reader_chevron_down,
                 chatConnected ? theme.onPrimary : theme.ink));
-        translationDropdown.setContentDescription(open ? "收起翻译和阅读方式" : "翻译和阅读方式");
+        translationDropdown.setContentDescription(open ? text(R.string.reader_collapse) + " · " + text(R.string.reader_menu) : text(R.string.reader_menu));
     }
 
     private void showTranslationPopup(String[] labels, int selected, int heading, IntConsumer choose) {
@@ -964,7 +960,6 @@ public final class BrowserPane extends LinearLayout {
             Button item = theme.row(labels[index], checked ? theme.current : theme.surface,
                     checked ? theme.link : theme.ink, 52);
             if (checked) {
-                item.setContentDescription(labels[index] + "，已选");
                 item.setSelected(true);
                 item.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
             }
@@ -991,45 +986,43 @@ public final class BrowserPane extends LinearLayout {
     }
 
     private void showTranslationMenu() {
-        String target = callbacks.translationLanguage();
-        String languageName = "zh-CN".equals(target) ? "中文" : languageLabel(target);
-        int checked = !readingMode ? -1 : ORIGINAL.equals(readingFormat) ? 0 : COMPARE.equals(readingFormat) ? 2 : 1;
-        String[] labels = {"原文排版", languageName + "译文", "原文与" + languageName + "对照",
-                "目标语言　" + languageLabel(target)};
-        showTranslationPopup(labels, checked, 3, position -> {
+        ReaderLanguage target = ReaderLanguage.fromCode(callbacks.translationLanguage());
+        int checked = !readingMode ? -1 : ORIGINAL.equals(readingFormat) ? 0 : COMPARE.equals(readingFormat) ? 1 : -1;
+        String[] labels = {text(R.string.reader_original), text(R.string.reader_bilingual),
+                text(R.string.reader_target) + " · " + (target == null ? ReaderLanguage.system() : target).label};
+        showTranslationPopup(labels, checked, 2, position -> {
             switch (position) {
                 case 0 -> enterReadingMode(ORIGINAL);
-                case 1 -> enterReadingMode(TRANSLATED);
-                case 2 -> enterReadingMode(COMPARE);
-                case 3 -> post(this::showTranslationLanguages);
+                case 1 -> enterReadingMode(COMPARE);
+                case 2 -> post(this::showTranslationLanguages);
             }
         });
     }
 
     private void showTranslationLanguages() {
         String target = callbacks.translationLanguage();
-        int checked = -1;
-        for (int i = 0; i < LANGUAGE_CODES.length; i++) {
-            if (LANGUAGE_CODES[i].equals(target)) checked = i + 1;
+        ReaderLanguage[] languages = ReaderLanguage.values();
+        String[] labels = new String[languages.length + 2];
+        labels[0] = text(R.string.reader_back);
+        labels[1] = text(R.string.reader_follow_system) + " · " + ReaderLanguage.system().label;
+        boolean followSystem = callbacks.followsSystemLanguage();
+        int checked = followSystem ? 1 : -1;
+        for (int i = 0; i < languages.length; i++) {
+            labels[i + 2] = languages[i].label;
+            if (!followSystem && languages[i].code.equals(target)) checked = i + 2;
         }
-        String[] labels = new String[LANGUAGE_LABELS.length + 1];
-        labels[0] = "返回翻译和阅读方式";
-        System.arraycopy(LANGUAGE_LABELS, 0, labels, 1, LANGUAGE_LABELS.length);
         showTranslationPopup(labels, checked, -1, position -> {
             if (position == 0) {
                 post(this::showTranslationMenu);
                 return;
             }
-            callbacks.selectTranslationLanguage(LANGUAGE_CODES[position - 1]);
+            callbacks.selectTranslationLanguage(position == 1 ? ReaderLanguage.SYSTEM : languages[position - 2].code);
             enterReadingMode(readingMode && COMPARE.equals(readingFormat) ? COMPARE : TRANSLATED);
         });
     }
 
-    private static String languageLabel(String language) {
-        for (int i = 0; i < LANGUAGE_CODES.length; i++) {
-            if (LANGUAGE_CODES[i].equals(language)) return LANGUAGE_LABELS[i];
-        }
-        return LANGUAGE_LABELS[0];
+    private String text(int resource) {
+        return getResources().getString(resource);
     }
 
     private static String normalizeFormat(String selected) {
@@ -1249,7 +1242,7 @@ public final class BrowserPane extends LinearLayout {
             default -> "部分内容待翻译。已完成的译文仍可阅读。";
         };
         boolean signIn = java.util.Set.of("expired", "ineligible", "invalid_key", "not_connected").contains(error);
-        showNotice(reason, signIn ? "修复连接" : "继续翻译", signIn
+        showNotice(reason, signIn ? text(R.string.reader_repair) : text(R.string.reader_resume), signIn
                 ? () -> callbacks.reloginToTranslate(readingFormat) : this::retryInlineTranslation, false);
     }
 
@@ -1338,7 +1331,7 @@ public final class BrowserPane extends LinearLayout {
     }
 
     private void showNotice(String message, boolean retryable) {
-        showNotice(message, "重试", retryable ? this::retryPage : null, false);
+        showNotice(message, text(R.string.reader_retry), retryable ? this::retryPage : null, false);
     }
 
     private void showNotice(String message, String label, Runnable action, boolean dismissible) {

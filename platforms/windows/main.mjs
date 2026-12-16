@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from "electron";
@@ -8,6 +9,7 @@ const readerServer = existsSync(new URL("./portable/server.mjs", import.meta.url
   ? new URL("./portable/server.mjs", import.meta.url)
   : new URL("../../portable/server.mjs", import.meta.url);
 const { createReaderServer } = await import(readerServer.href);
+const { systemLanguage, preference } = await import(new URL("languages.mjs", readerServer).href);
 const defaultModel = process.env.READER_OPENAI_MODEL || "gpt-6.1-terra";
 let settings = { key: process.env.OPENAI_API_KEY?.trim() || "", model: defaultModel };
 let readerWindow;
@@ -71,6 +73,20 @@ async function start() {
     if (new URL(event.url).origin !== origin) event.preventDefault();
   });
   web.on("will-redirect", (event) => event.preventDefault());
+
+  // The loopback origin changes at launch. Store only a validated language code,
+  // never the API key, browsing data or the current page.
+  const languagePath = join(app.getPath("userData"), "target-language.txt");
+  ipcMain.handle("reader:languages", (event) => {
+    if (!isReaderFrame(event)) throw new Error("Reader frame required.");
+    let saved = "system";
+    try { saved = preference(readFileSync(languagePath, "utf8").trim()); } catch { /* First launch. */ }
+    return { system: systemLanguage(app.getPreferredSystemLanguages()[0]), saved };
+  });
+  ipcMain.handle("reader:save-language", (event, code) => {
+    if (!isReaderFrame(event) || preference(code) !== code) throw new Error("Invalid language.");
+    writeFileSync(languagePath, code);
+  });
 
   ipcMain.handle("reader:translation-settings", (event, update) => {
     if (!isReaderFrame(event)) throw new Error("Reader frame required.");

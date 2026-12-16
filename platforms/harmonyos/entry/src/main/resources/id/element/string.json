@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "Pengaturan" },
+    { "name": "open_post", "value": "Buka di Reader" },
+    { "name": "back", "value": "Kembali ke Reader" },
+    { "name": "connect", "value": "Hubungkan" },
+    { "name": "go_on", "value": "Lanjutkan" },
+    { "name": "sign_in", "value": "Masuk ke Reader" },
+    { "name": "password", "value": "Kata sandi Reader" },
+    { "name": "intro", "value": "Hubungkan pembaca HTTPS yang Anda kelola untuk membaca dan menerjemahkan artikel publik LessWrong." },
+    { "name": "invalid", "value": "Masukkan alamat HTTPS seperti https://reader.example.com." },
+    { "name": "save_error", "value": "Terhubung, tetapi alamat tidak dapat disimpan." },
+    { "name": "network_error", "value": "Periksa jaringan dan sertifikat HTTPS server." },
+    { "name": "read_error", "value": "Alamat tersimpan tidak dapat dimuat." },
+    { "name": "cancel_button", "value": "Batal" },
+    { "name": "need_post", "value": "Buka artikel LessWrong terlebih dahulu." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

@@ -1,14 +1,14 @@
 # LessWrong Reader · Lecture bilingue de LessWrong
 
-[English](../README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français** · [Русский](README.ru.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md)
+[English](../README.md) · [简体中文](README.zh.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français** · [Русский](README.ru.md) · [Português](README.pt.md) · [Bahasa Indonesia](README.id.md) · [한국어](README.ko.md) · [繁體中文](README.zh-TW.md)
 
-**Lisez LessWrong en deux langues, paragraphe par paragraphe.** Ouvrez un essai dans l’application Android, touchez **翻译** et comparez la traduction au texte original au fil de votre lecture. Consultez une note de bas de page, rejoignez la discussion ou enregistrez un passage sans avoir à copier l’article dans une conversation avec une IA.
+**Lisez LessWrong en deux langues, paragraphe par paragraphe.** Ouvrez un essai dans l’application Android, touchez **Traduire ▾ → Bilingue** et comparez la traduction au texte original au fil de votre lecture. Consultez une note de bas de page, rejoignez la discussion ou enregistrez un passage sans avoir à copier l’article dans une conversation avec une IA.
 
-[APK Android](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.0-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/LessWrong-Reader-v1.0.1-windows-arm64-setup.exe) · [Héberger le lecteur web](../portable/README.md) · [Toutes les versions](https://github.com/slirens/lesswrong-reader/releases)
+[APK Android](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-android-debug.apk) · [Windows x64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-x64-setup.exe) · [Windows ARM64](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/LessWrong-Reader-v1.0.2-windows-arm64-setup.exe) · [Héberger le lecteur web](../portable/README.md) · [Toutes les versions](https://github.com/slirens/lesswrong-reader/releases)
 
-![Vue de lecture sur Android avec l’essai d’exemple « Why Agents Fail Silently » en anglais et sa traduction chinoise côte à côte](../docs/assets/compare.png)
+![Exemple · De l’anglais au français](../docs/assets/compare-fr.png)
 
-*Aperçu sur Android avec le texte d’exemple fourni dans l’application. [Voir le sommaire en mode sombre](../docs/assets/contents.png).*
+*Exemple · De l’anglais au français · [Mode sombre](../docs/assets/contents-fr.png) · [Essayer l’exemple](https://slirens.github.io/lesswrong-reader/fr/)*
 
 ## Choisir une version
 
@@ -20,19 +20,19 @@
 | iPadOS 17 ou ultérieur | [Projet Xcode](../platforms/ipados/README.md) | Code source uniquement. Aucune application signée pour iPad n’a encore été publiée |
 | HarmonyOS NEXT | [Projet DevEco Studio](../platforms/harmonyos/README.md) | Code source uniquement. Le mode lecture utilise le lecteur web que vous hébergez en HTTPS |
 
-La version v1.0.0 pour Android est un **APK de débogage**. Les deux programmes d’installation de la version v1.0.1 pour Windows **ne sont pas signés**. Vérifiez les [empreintes SHA-256](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.1/SHA256SUMS.txt) avant l’installation. La version Android a été testée sur une tablette OPPO Pad 3 Pro. Les fonctions de base ont été vérifiées sous Windows x64. Les tests sur un appareil ARM64 restent à faire.
+L’APK Android v1.0.2 est une version de débogage. Les installateurs Windows ne sont pas signés. Vérifiez les [empreintes SHA-256](https://github.com/slirens/lesswrong-reader/releases/download/v1.0.2/SHA256SUMS.txt). Les essais sur matériel ARM64 restent à faire.
 
 ## Lire un premier article sur Android
 
-1. **Commencez par le texte original.** Ouvrez un article depuis la page d’accueil ou partagez un lien avec Reader. Touchez la flèche à côté de **翻译** et choisissez **原文排版** pour une mise en page épurée. Vous pouvez lire l’original sans compte auprès d’un service d’IA.
-2. **Comparez les formulations.** Choisissez **目标语言** (langue cible) et un service de traduction. Pour afficher l’anglais et le chinois ensemble, sélectionnez **原文与中文对照**. Le libellé varie selon la langue choisie. Dans une fenêtre large en mode paysage, les deux textes s’affichent en colonnes. Dans une fenêtre étroite, chaque traduction figure sous le paragraphe original.
-3. **Suivez la discussion.** Touchez **目录与评论** pour accéder aux sections et aux réponses. Touchez deux fois le corps de l’article pour l’enregistrer en entier ou appuyez longuement sur un paragraphe pour ne garder que ce passage. **退出阅读模式** vous ramène à la page du site.
+1. Ouvrez un article public et choisissez **Traduire ▾ → Original** pour lire sans vous connecter.
+2. Choisissez le français dans **Langue cible**, puis **Bilingue**. **Traduire** affiche uniquement la traduction. **Quitter la lecture** revient à la page du site.
+3. Naviguez avec **Plan et commentaires**. Touchez deux fois le texte pour enregistrer l’article. Pour un extrait, appuyez longuement, faites glisser les poignées puis touchez **Sélection**.
 
 Reader traduit en priorité le texte à proximité de votre position de lecture. Sur Android, il peut aussi traduire les titres d’articles visibles, les notes de bas de page, le texte des liens et les réponses accessibles, même repliées. LessWrong continue de gérer les filtres et la pagination.
 
 ## Langues, clés et coûts
 
-**L’interface est principalement en chinois.** Les neuf guides présentent la même application. Le français est disponible pour la documentation. Sous Android, vous pouvez traduire vers le chinois simplifié, le chinois traditionnel, l’anglais, le japonais et le coréen. Les versions Windows et web proposent le chinois simplifié, le chinois traditionnel et le japonais.
+Les versions Android, Windows et web proposent les 11 langues ci-dessus. Les commandes principales et la langue cible initiale suivent le système. Votre choix est conservé. Sélectionnez **Langue du système** pour rétablir le réglage initial. Certains écrans restent en chinois.
 
 - **Android** accepte un abonnement ChatGPT éligible ou votre propre clé d’API pour OpenAI, Gemini, Claude, DeepSeek, Kimi, GLM ou un service compatible. Vous pouvez choisir le modèle, régler les paramètres de raisonnement disponibles et consulter la consommation de jetons (*tokens*) signalée par le fournisseur pour cet appareil.
 - **Les versions Windows et web** utilisent l’API OpenAI. Sous Windows, la clé est conservée le temps de la session. Si vous hébergez le lecteur web, la clé reste sur votre serveur.

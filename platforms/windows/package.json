@@ -1,7 +1,7 @@
 {
   "name": "lesswrong-reader-windows",
   "productName": "LessWrong Reader",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "LessWrong public-article reader for Windows",
   "author": "LessWrong Reader contributors",
   "license": "Apache-2.0",
@@ -29,7 +29,7 @@
       {
         "from": "../../portable",
         "to": "portable",
-        "filter": ["index.html", "reader.css", "reader.js", "reader.mjs", "server.mjs"]
+        "filter": ["index.html", "reader.css", "reader.js", "reader.mjs", "server.mjs", "labels.mjs", "languages.mjs"]
       }
     ],
     "extraResources": [

@@ -239,6 +239,13 @@ async function main() {
   assert.match(elements.get("#floating").innerHTML, /data-value="original"\s+aria-pressed="true"/);
   run('handle("translation-format", "original")');
   assert.equal(count("authorize"), 0, "Original reading is available without logging in");
+  assert.equal(run("translationProfile().followSystem"), true);
+  browser.ReaderNative.selectWebsiteLanguage("zh-CN");
+  assert.equal(run("translationProfile().followSystem"), false, "An explicit target equal to the system still pins it");
+  assert.equal(JSON.parse(storage.get("preferences")).languageChosen, true);
+  browser.ReaderNative.selectWebsiteLanguage("system");
+  assert.equal(run("translationProfile().followSystem"), true);
+  assert.equal(JSON.parse(storage.get("preferences")).language, "system");
 
   vm.runInContext('handle("original-page")', sandbox);
   assert.equal(commands.at(-1).action, "resume-browser");
@@ -293,7 +300,8 @@ async function main() {
   assert.match(JSON.stringify([...storage]), /\[zh-CN\] Article for reader navigation/);
 
   run('handle("translate-primary")');
-  assert.match(elements.get("#floating").innerHTML, /data-value="chinese"\s+aria-pressed="true"/);
+  assert.doesNotMatch(elements.get("#floating").innerHTML, /data-value="chinese"/);
+  assert.equal((elements.get("#floating").innerHTML.match(/class="translation-menu-row"/g) || []).length, 3);
   run('handle("translation-format", "compare")');
   await done();
   assert.equal(run("mode"), "compare");
@@ -302,7 +310,8 @@ async function main() {
   assert.equal(run("mode"), "chinese");
   assert.equal(translationCount(), afterInitialTranslation, "Changing the layout reuses cached translations");
   run('handle("translation-menu"); handle("translation-languages")');
-  assert.match(elements.get("#floating").innerHTML, /data-value="zh-CN"\s+aria-pressed="true"/);
+  assert.match(elements.get("#floating").innerHTML, /data-value="system"\s+aria-pressed="true"/);
+  assert.equal((elements.get("#floating").innerHTML.match(/data-action="translation-language"/g) || []).length, 12);
   nextTranslationError = "expired";
   run('handle("translation-language", "ja")');
   await done();
@@ -320,6 +329,20 @@ async function main() {
     classList: { add() {}, remove() {} }
   };
   scroller.getBoundingClientRect = () => ({ top: 0 });
+  let layoutReads = 0;
+  const longArticle = Array.from({length: 4096}, (_, index) => ({
+    dataset: { anchor: "line-" + index },
+    getBoundingClientRect() {
+      layoutReads++;
+      const top = index * 35 - scroller.scrollTop;
+      return { top, bottom: top + 35, height: 35 };
+    }
+  }));
+  scroller.querySelectorAll = () => longArticle;
+  scroller.scrollTop = 3333 * 35 + 17;
+  const located = run("currentAnchor()");
+  assert.deepEqual([located.id, located.y], ["line-3333", -17]);
+  assert.ok(layoutReads <= 13, "A long post should not require measuring every preceding paragraph");
   scroller.querySelectorAll = selector => selector === "[data-anchor]" ? [anchorRow] : [];
   sandbox.document.getElementById = id => id === "ra-p1" ? anchorRow : null;
   scroller.scrollTop = 335;
@@ -664,8 +687,71 @@ async function main() {
   assert.equal(commands.findLast(command => command.action === "translation-profile").values.effort, "default");
   run('handle("choose-model", "fixture-sol"); handle("close-layer")');
 
+  // Simulate a WebView word selection followed by a drag over more text.
+  const rangeBlock = { dataset: { anchor: "p1" } };
+  const range = {
+    commonAncestorContainer: rangeBlock,
+    startContainer: { parentElement: { closest: () => rangeBlock } },
+    getBoundingClientRect: () => ({ top: 60, bottom: 100 })
+  };
+  let selectionText = "";
+  const selection = {
+    get rangeCount() { return selectionText ? 1 : 0; },
+    getRangeAt: () => range,
+    removeAllRanges: () => { selectionText = ""; },
+    toString: () => selectionText
+  };
+  const selected = elements.get("#selection-actions");
+  const originalRect = scroller.getBoundingClientRect;
+  selected.style = {};
+  scroller.getBoundingClientRect = () => ({ top: 0, bottom: 840 });
+  scroller.contains = node => node === rangeBlock;
+  browser.getSelection = () => selection;
+  const choose = (text, scope = "selection") => {
+    selectionText = text;
+    run("updateSelectionActions()");
+    browser.ReaderNative.eAction("selection-scope", scope);
+    assert.equal(selectionText, "");
+  };
+  scroller.emit("contextmenu", { pointerType: "touch", target: { closest: () => rangeBlock },
+    preventDefault() { assert.fail("The system owns touch selection"); } });
+  selectionText = "Article";
+  const selectionRequests = translationCount();
+  run("updateSelectionActions(); updateTranslationView(active, active.blocks); drawReading()");
+  assert.equal(selected.hidden, false);
+  assert.equal(run("deferredArticle === active"), true, "Streaming cannot destroy the native drag handles");
+  assert.equal(run("layer"), null, "The selection toolbar must not steal focus");
+  assert.equal(translationCount(), selectionRequests);
+  choose("Article for reader");
+  assert.equal(run("deferredArticle"), null);
+  run('handle("copy-selection", "p1")');
+  assert.deepEqual(commands.at(-1), { action: "copy", values: { text: "Article for reader" } });
+  choose("Article", "paragraph");
+  run('handle("share-selection", "p1")');
+  assert.deepEqual(commands.at(-1), { action: "share", values: { text: "Article for reader navigation." } });
+  const cachedParagraph = run("getTranslation(active.blocks[0])");
+  for (const action of ["translate-one", "explain"]) {
+    choose("reader navigation");
+    browser.ReaderNative.eAction(action, "p1");
+    await done();
+    const request = commands.findLast(command => command.action === "translate");
+    assert.equal(request.values.text, "reader navigation");
+    assert.equal(request.values.explain, action === "explain");
+    assert.equal(run("getTranslation(active.blocks[0])"), cachedParagraph);
+    browser.ReaderNative.back();
+  }
+  choose("reader navigation");
+  run('handle("bookmark-block", "p1")');
+  assert.equal(JSON.parse(storage.get("readerBookmarks"))[0].text, "reader navigation");
+  run('handle("bookmark-block", "p1")');
+  scroller.getBoundingClientRect = originalRect;
+  delete browser.getSelection;
+
   run('handle("bookmarks")');
   assert.match(settingsMarkup(), /文章<\/h3>[\s\S]*收藏本文[\s\S]*段落<\/h3>/);
+  assert.match(settingsMarkup(), /双击正文即可收藏文章/);
+  assert.equal(storage.get("bookmarkListHintSeen"), "true");
+  assert.equal(storage.has("bookmarkDoubleTapSeen"), false);
   browser.ReaderNative.back();
   const pointer = (x, interactive = "") => ({
     pointerId: 1, pointerType: "touch", isPrimary: true, button: 0, clientX: x, clientY: 400,
@@ -700,7 +786,8 @@ async function main() {
   assert.equal(articleFavorites()[0].url, topic);
   assert.equal(articleFavorites()[0].anchor.id, "h2");
   assert.equal(elements.get("#article-bookmark-mark").dataset.saved, "true");
-  assert.match(favoriteCard.innerHTML, /已收藏文章[\s\S]*撤销/);
+  assert.match(favoriteCard.innerHTML, /双击已收藏文章[\s\S]*撤销/);
+  assert.equal(storage.get("bookmarkDoubleTapSeen"), "true");
   const firstSave = articleFavorites()[0];
   browser.ReaderNative.eAction("undo-article-bookmark", "stale-operation");
   assert.equal(articleFavorites().length, 1, "A stale undo cannot delete an article");
@@ -732,6 +819,7 @@ async function main() {
   assert.equal(browser.ReaderNative.articleBookmarked(webFavorite), true);
   run('handle("bookmarks")');
   assert.match(settingsMarkup(), /data-action="open-article-bookmark"/);
+  assert.doesNotMatch(settingsMarkup(), /bookmark-hint/);
   browser.ReaderNative.eAction("open-article-bookmark", encodeURIComponent(topic));
   await done();
   assert.equal(scrollTop, 680, "The saved article's reading position must be reopened");

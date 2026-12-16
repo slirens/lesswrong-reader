@@ -1,5 +1,20 @@
 {
   "string": [
-    { "name": "module_desc", "value": "LessWrong 阅读与翻译" }
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "Settings" },
+    { "name": "open_post", "value": "Open in Reader" },
+    { "name": "back", "value": "Back to Reader" },
+    { "name": "connect", "value": "Connect" },
+    { "name": "go_on", "value": "Continue" },
+    { "name": "sign_in", "value": "Sign in to Reader" },
+    { "name": "password", "value": "Reader password" },
+    { "name": "intro", "value": "Connect your self-hosted HTTPS reader to read and translate public LessWrong posts." },
+    { "name": "invalid", "value": "Enter an HTTPS address such as https://reader.example.com." },
+    { "name": "save_error", "value": "Connected, but the address could not be saved." },
+    { "name": "network_error", "value": "Check your network and the server’s HTTPS certificate." },
+    { "name": "read_error", "value": "Could not load the saved address." },
+    { "name": "cancel_button", "value": "Cancel" },
+    { "name": "need_post", "value": "Open a LessWrong post first." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
   ]
 }

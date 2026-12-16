@@ -4,7 +4,9 @@
 
 **Report a reading problem.** Describe your device, system and Reader version, what you tapped, what you expected and what happened. For a translation delay, give the approximate wait for the first paragraph and the model name if known. A public post link is optional. Keep keys, passwords, tokens, login links and private documents out of reports, screenshots and commits.
 
-**Improve a guide.** Find your language code in [languages.yml](docs/_data/languages.yml). Edit `i18n/README.<code>.md` for the guide and `docs/<code>/index.html` for the project page. The English originals are `README.md` and `docs/index.html`. Keep the Chinese button labels alongside their translations. Check the platform details, download links and language switcher in your preview.
+**Improve a guide.** Find your language code in [languages.yml](docs/_data/languages.yml). Edit the guide listed there and its project page under `docs/`. English uses `README.md` and `docs/index.html`. Match the labels users actually see in that language. In an English Android guide, for example, the three choices under **Translate ▾** are **Original**, **Bilingual** and **Target language**. If a secondary screen still uses Chinese, describe what the control does in the guide's language.
+
+**Check a language change.** Use an English source article with a translation in the guide's language. For the English guide, show a Chinese translation. Check the language switcher, example image, device information and download links. On Android, test **Follow system**, then pick a different target and reopen the app. The target should persist while the toolbar follows the system. In the article, long-press a word and drag the handles before choosing **Selection** or **Whole paragraph**. Describe any hardware checks still pending.
 
 **Send a change.** Keep each pull request focused on one reader need. Explain the change, what you tested and any gaps. For a wording fix, checking the rendered text and links is enough.
 
@@ -14,7 +16,9 @@
 
 **反馈阅读问题。** 写明设备、系统和 Reader 版本，说明点了哪里、预期效果和实际结果。翻译慢时，可以补充首段译文大约等了多久，以及所用模型。可选填公开帖子链接。请勿在反馈、截图或提交中包含密钥、密码、令牌、登录或授权链接及私人文档。
 
-**改进指南。** 在 [languages.yml](docs/_data/languages.yml) 查找语言代码。指南在 `i18n/README.<code>.md`，项目介绍页在 `docs/<code>/index.html`。英文原稿分别在根目录的 `README.md` 和 `docs/index.html`。翻译时保留界面上的中文按钮名称，并在预览中核对平台说明、下载链接和语言切换。
+**改进指南。** 在 [languages.yml](docs/_data/languages.yml) 查找语言代码和文件路径，同步修改指南与 `docs/` 中对应的项目介绍页。英文原稿分别在根目录的 `README.md` 和 `docs/index.html`。操作说明应使用对应系统语言下的实际按钮名称。例如，简体中文 Android 版的「翻译」下拉菜单只有「原文」「译文对照」「目标语言」。二级页面如仍只有中文，请用指南的语言说明控件作用。
+
+**核对语言切换。** 示例图使用英文原文和该指南语言的译文，英文版演示英译中。检查语言切换、示例图、设备说明和下载链接。Android 上先测「跟随系统」，再手动选另一种目标语言并重启应用。确认翻译目标已记住，工具栏仍随系统显示。长按正文并拖动选区手柄，分别测试「选中文字」和「整段」。尚未完成的真机测试请注明。
 
 **提交改动。** 每个拉取请求聚焦一个阅读需求，说明做了什么、如何验证和哪些情况尚未测试。仅修正文案时，检查排版与链接即可。
 

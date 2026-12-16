@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "Настройки" },
+    { "name": "open_post", "value": "Открыть в Reader" },
+    { "name": "back", "value": "К чтению" },
+    { "name": "connect", "value": "Подключить" },
+    { "name": "go_on", "value": "Далее" },
+    { "name": "sign_in", "value": "Войти в Reader" },
+    { "name": "password", "value": "Пароль Reader" },
+    { "name": "intro", "value": "Подключите свой сервер Reader по HTTPS для чтения и перевода открытых статей LessWrong." },
+    { "name": "invalid", "value": "Введите HTTPS-адрес, например https://reader.example.com." },
+    { "name": "save_error", "value": "Подключение установлено. Не удалось сохранить адрес." },
+    { "name": "network_error", "value": "Проверьте сеть и HTTPS-сертификат сервера." },
+    { "name": "read_error", "value": "Не удалось прочитать сохранённый адрес." },
+    { "name": "cancel_button", "value": "Отмена" },
+    { "name": "need_post", "value": "Сначала откройте статью LessWrong." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

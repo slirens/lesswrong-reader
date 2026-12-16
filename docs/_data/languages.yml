@@ -2,35 +2,99 @@
   name: English
   path: /
   guide: README.md
+  locale: en_US
+  sample:
+    title: "A better question"
+    first: "Before a debate, write down one thing that would change your mind."
+    second: "Then ask the other person what would change theirs."
 - code: zh
   name: 简体中文
+  tag: zh-Hans
   path: /zh/
   guide: i18n/README.zh.md
+  locale: zh_CN
+  sample:
+    title: "换个问法"
+    first: "开始辩论前，先写下一件能让你改变看法的事。"
+    second: "然后问问对方，什么会让他们改变看法。"
 - code: ja
   name: 日本語
   path: /ja/
   guide: i18n/README.ja.md
+  locale: ja_JP
+  sample:
+    title: "問いを変えてみる"
+    first: "議論を始める前に、何があれば自分の考えが変わるか、一つ書き出してみよう。"
+    second: "次に、どんなことがあれば考えを変えるか、相手にも聞いてみよう。"
 - code: es
   name: Español
   path: /es/
   guide: i18n/README.es.md
+  locale: es_ES
+  sample:
+    title: "Una pregunta mejor"
+    first: "Antes de debatir, anota algo que te haría cambiar de opinión."
+    second: "Luego pregúntale a la otra persona qué le haría cambiar de opinión."
 - code: de
   name: Deutsch
   path: /de/
   guide: i18n/README.de.md
+  locale: de_DE
+  sample:
+    title: "Eine bessere Frage"
+    first: "Schreibe vor einer Debatte eine Sache auf, die dich zum Umdenken bewegen würde."
+    second: "Frage dann dein Gegenüber, was seine Meinung ändern würde."
 - code: fr
   name: Français
   path: /fr/
   guide: i18n/README.fr.md
+  locale: fr_FR
+  sample:
+    title: "Une meilleure question"
+    first: "Avant de débattre, notez une chose qui vous ferait changer d’avis."
+    second: "Demandez ensuite à l’autre personne ce qui la ferait changer d’avis."
 - code: ru
   name: Русский
   path: /ru/
   guide: i18n/README.ru.md
+  locale: ru_RU
+  sample:
+    title: "Как улучшить вопрос"
+    first: "Перед спором запишите один факт, который заставил бы вас изменить мнение."
+    second: "Затем спросите собеседника, что заставило бы его изменить своё мнение."
 - code: pt
   name: Português
   path: /pt/
   guide: i18n/README.pt.md
+  locale: pt_BR
+  sample:
+    title: "Uma pergunta melhor"
+    first: "Antes de debater, anote algo que faria você mudar de opinião."
+    second: "Depois, pergunte à outra pessoa o que a faria mudar de opinião."
 - code: id
   name: Bahasa Indonesia
   path: /id/
   guide: i18n/README.id.md
+  locale: id_ID
+  sample:
+    title: "Pertanyaan yang lebih baik"
+    first: "Sebelum berdebat, tuliskan satu hal yang bisa membuat Anda berubah pikiran."
+    second: "Lalu tanyakan kepada lawan bicara apa yang bisa membuatnya berubah pikiran."
+- code: ko
+  name: 한국어
+  path: /ko/
+  guide: i18n/README.ko.md
+  locale: ko_KR
+  sample:
+    title: "더 나은 질문"
+    first: "토론을 시작하기 전에 무엇이 내 생각을 바꿀 수 있을지 한 가지 적어 보자."
+    second: "그런 다음 상대방에게도 무엇이 생각을 바꾸게 할지 물어보자."
+- code: zh-TW
+  name: 繁體中文
+  path: /zh-TW/
+  guide: i18n/README.zh-TW.md
+  locale: zh_TW
+  sample:
+    title: "換個問法"
+    first: "開始辯論前，先寫下一件能讓你改變想法的事。"
+    second: "接著問問對方，什麼會讓他們改變想法。"

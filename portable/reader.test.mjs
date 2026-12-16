@@ -4,8 +4,46 @@ import { request as httpRequest } from "node:http";
 import { test } from "node:test";
 import { createReaderServer } from "./server.mjs";
 import { extractArticle, fetchArticle, postUrl, translateParagraph } from "./reader.mjs";
+import { nativeNames, preference, resolveTarget, systemLanguage, targets } from "./languages.mjs";
+import { labels } from "./labels.mjs";
 
 const articleUrl = "https://www.lesswrong.com/posts/2rWKkWuPrgTMpLRbp/lesswrong-faq";
+
+test("system locale, manual target and reset are independent of UI language", () => {
+  for (const [locale, expected] of Object.entries({
+    "zh-HK": "zh-TW", "zh-Hant-SG": "zh-TW", "zh-Hans-HK": "zh-CN", zh: "zh-CN",
+    "zh-MO": "zh-TW", "pt_BR": "pt", "in-ID": "id", "de-CH": "de", "nl-NL": "en", "": "en"
+  })) assert.equal(systemLanguage(locale), expected);
+  for (const code of [undefined, "", "system", "it", "constructor"]) {
+    assert.equal(preference(code), "system");
+    assert.equal(resolveTarget(code, "de"), "de");
+  }
+  assert.equal(resolveTarget("ja", "de"), "ja");
+  assert.equal(resolveTarget("ja", "fr"), "ja");
+  assert.equal(resolveTarget("system", "fr"), "fr");
+});
+
+test("all eleven UI locales can be used as explicit API targets", async () => {
+  assert.equal(Object.keys(targets).length, 11);
+  for (const [code, name] of Object.entries(targets)) {
+    assert.ok(nativeNames[code]);
+    assert.deepEqual(Object.keys(labels[code]), Object.keys(labels.en));
+    assert.ok(Object.values(labels[code]).every(value => value.trim()));
+    assert.equal(systemLanguage(code), code);
+    const result = await translateParagraph("Sample text.", code, {
+      key: "fixture", model: "fixture",
+      fetcher: async (_, options) => {
+        assert.ok(JSON.parse(options.body).instructions.startsWith("Translate the supplied excerpt to " + name + "."));
+        return Response.json({ status: "completed", output: [{ type: "message", role: "assistant",
+          content: [{ type: "output_text", text: name }] }] });
+      }
+    });
+    assert.equal(result, name);
+  }
+  for (const code of ["system", "constructor", ["en"], "zh-Hans"]) {
+    await assert.rejects(() => translateParagraph("Text.", code), { status: 400 });
+  }
+});
 const sample = [
   '<title>Reading on a tablet</title><main><h1>A small lamp</h1><div hidden>',
   '<div class="PostBody-postContent"><p>The path &amp; its steps are clearly visible.</p>',
@@ -125,6 +163,12 @@ test("the desktop entry serves shared post links and isolates settings by sessio
     const shared = await fetch(origin + "/?post=" + encodeURIComponent(articleUrl), { headers });
     assert.equal(shared.status, 200);
     assert.match(await shared.text(), /<title>LessWrong/);
+    for (const asset of ["reader.js", "languages.mjs", "labels.mjs"]) {
+      const script = await fetch(origin + "/" + asset, { headers });
+      assert.equal(script.status, 200);
+      assert.match(script.headers.get("content-type"), /^text\/javascript/);
+      await script.body.cancel();
+    }
     assert.deepEqual(await (await fetch(origin + "/api/status", { headers })).json(), {
       translationEnabled: false, model: "example-model"
     });

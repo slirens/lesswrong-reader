@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "Einstellungen" },
+    { "name": "open_post", "value": "Im Reader öffnen" },
+    { "name": "back", "value": "Zum Reader" },
+    { "name": "connect", "value": "Verbinden" },
+    { "name": "go_on", "value": "Weiter" },
+    { "name": "sign_in", "value": "Im Reader anmelden" },
+    { "name": "password", "value": "Reader-Passwort" },
+    { "name": "intro", "value": "Verbinde deinen eigenen HTTPS-Reader, um öffentliche LessWrong-Beiträge zu lesen und zu übersetzen." },
+    { "name": "invalid", "value": "Gib eine HTTPS-Adresse wie https://reader.example.com ein." },
+    { "name": "save_error", "value": "Verbunden. Die Adresse konnte nicht gespeichert werden." },
+    { "name": "network_error", "value": "Prüfe dein Netzwerk und das HTTPS-Zertifikat des Servers." },
+    { "name": "read_error", "value": "Gespeicherte Adresse nicht verfügbar." },
+    { "name": "cancel_button", "value": "Abbrechen" },
+    { "name": "need_post", "value": "Öffne zuerst einen LessWrong-Beitrag." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}

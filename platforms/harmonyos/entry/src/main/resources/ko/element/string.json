@@ -1,0 +1,20 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "LessWrong Reader" },
+    { "name": "settings", "value": "설정" },
+    { "name": "open_post", "value": "리더에서 열기" },
+    { "name": "back", "value": "리더로 돌아가기" },
+    { "name": "connect", "value": "연결" },
+    { "name": "go_on", "value": "계속" },
+    { "name": "sign_in", "value": "리더 로그인" },
+    { "name": "password", "value": "리더 비밀번호" },
+    { "name": "intro", "value": "직접 호스팅하는 HTTPS 리더에 연결하여 LessWrong 공개 글을 읽고 번역하세요." },
+    { "name": "invalid", "value": "https://reader.example.com 형식의 HTTPS 주소를 입력하세요." },
+    { "name": "save_error", "value": "연결했지만 주소를 저장할 수 없습니다." },
+    { "name": "network_error", "value": "네트워크와 서버의 HTTPS 인증서를 확인하세요." },
+    { "name": "read_error", "value": "저장된 주소를 읽을 수 없습니다." },
+    { "name": "cancel_button", "value": "취소" },
+    { "name": "need_post", "value": "먼저 LessWrong 글을 여세요." },
+    { "name": "origin", "value": "Reader HTTPS URL" }
+  ]
+}
